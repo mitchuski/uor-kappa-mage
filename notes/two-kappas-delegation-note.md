@@ -1,0 +1,182 @@
+# Two kappas: convergent designs for content-addressed identity and delegation-as-edge
+
+Status: draft v1, 2026-08-17. Source-verified against
+UOR-Foundation/kappa-registry at commit 2af8656 and
+mitchuski/agentprivacy-harness (public; kappa/VRC layer landed 2026-07-13).
+Written for a proposed docs/notes/ lane; every load-bearing claim carries a
+file citation and a tier: VERIFIED (read in the cited source at the cited
+commit), REPORTED (from a README or PR thread, not independently executed),
+or OPEN (a question this note does not settle).
+
+## 1. The observation
+
+Two codebases with no shared code arrived at the same three-part design:
+
+1. an identity is the content address (kappa) of key material;
+2. a delegation is a typed edge between two content-addressed identities;
+3. an address is never trusted, only re-derived.
+
+kappa-registry (Rust, multi-protocol registry server) and the agentprivacy
+harness holon/VRC layer (zero-dependency Node tooling for verifying
+AI-agent work) were built for different purposes, at different scales, in
+different languages. Both independently named the content address "kappa".
+The convergence on structure is the interesting datum; the divergence on
+enforcement posture is the useful one.
+
+## 2. The shared shape, side by side
+
+### 2.1 Identity is a kappa of the key
+
+kappa-registry [VERIFIED]: an anchor is computed as
+`kappa_from_value(AnchorInput { algorithm, public_key })` over dCBOR with
+permanent numeric keys (crates/kappa-core/src/crypto/anchor.rs:11-28).
+Identity is not a registered name; it is the content address of the
+algorithm-plus-key pair.
+
+agentprivacy harness [VERIFIED]: a kappa-label is
+`"sha256:" + sha256(canonicalJson(object minus its kappa field))`
+(HOLONS.md; reference implementation tools/kappa.mjs), and the identity
+application states it directly: "a did:cid identity is a holon
+(content-addressed), a did:key is its signer" (HOLONS.md, section
+"The identity application").
+
+Same claim, two vocabularies: identity = content address of key material.
+
+### 2.2 Delegation is a typed edge
+
+kappa-registry [VERIFIED]: `EdgeRelation::Delegation` is a first-class
+edge relation (crates/kappa-core/src/types.rs:267), and a Delegation edge
+carries a `DelegationScope { namespaces, operations, expires_at_ms,
+delegation_depth }` serialized as metadata (types.rs:350-373). Identity
+edge relations (Capability, Delegation, Assertion) reference anchor
+strings rather than blob kappas
+(crates/kappa-module-distribution/src/edge.rs:113-116).
+
+agentprivacy harness [VERIFIED]: a relational edge (VRC) is
+`{ target: <kappa>, relation, by: <did:key>, sig }` - an ed25519
+signature over the exact tuple (source kappa, target kappa, relation),
+and "a signed relational edge is exactly a delegation between agents"
+(HOLONS.md; implementation tools/vrc.mjs).
+
+Same claim: delegation = edge between content-addressed identities, with
+the edge itself a typed, checkable record.
+
+### 2.3 Re-derive, never trust
+
+kappa-registry [VERIFIED]: the store trait "does not compute digests";
+the caller provides the kappa, and digest computation is the caller's
+responsibility (CLAUDE.md, store trait contract). More strikingly,
+`AsserterAnchor` has a closed constructor: the ONLY way to obtain one is
+through `asserter_from_signature()`, which verifies the signature first
+(anchor.rs:53-109). "Who asserted this" is unforgeable at the type level.
+
+agentprivacy harness [VERIFIED]: "a kappa-label is never trusted, only
+re-derived" (HOLONS.md, Law L5); the mesh auditor re-derives every kappa
+and re-hashes every content edge on every run (tools/holon_audit.mjs).
+
+Same law. kappa-registry encodes it in the type system; the harness
+encodes it in a deterministic auditor. Both refuse to let a claimed
+address or claimed asserter stand without re-derivation.
+
+## 3. Where they diverge: enforcement posture
+
+This is the substantive difference, and neither side is simply ahead.
+
+### 3.1 Server-authoritative vs self-certifying edges
+
+kappa-registry [VERIFIED]: the `Edge` record has six fields - source,
+target, relation, asserter, value_kappa, metadata - and NO signature
+field (types.rs:377-394). Authority is enforced at creation time by the
+server: delegation depth is checked when the edge is created, owners with
+the _root capability have unlimited depth, a delegator at depth 0 gets
+DELEGATION_DEPTH_EXCEEDED, and a new delegation's depth must be strictly
+less than the delegator's remaining depth
+(kappa-module-distribution/src/edge.rs:149-231). Signatures live
+elsewhere in the system: identity assertions are signed, and epoch roots
+can be signed [REPORTED: README; assertion signing VERIFIED via
+asserter_from_signature usage].
+
+agentprivacy harness [VERIFIED]: the signature travels IN the edge
+record. Any party can verify an edge offline in two deterministic steps
+(both kappa endpoints re-derive; the signature checks against the
+signer's did:key) with no server present. A valid signature mints the
+edge; no signature is a proposal; a bad signature is a failure
+(HOLONS.md, "Edges: how holons compose").
+
+Consequences, stated plainly:
+
+- The registry's edges are only as authoritative as the registry that
+  created them; export an Edge record from the store and it carries no
+  self-contained proof of who authorized it. In exchange, the registry
+  can answer queries, enforce narrowing arithmetically at write time, and
+  revoke (POST /identity/revoke exists,
+  kappa-module-identity/src/lib.rs:7).
+- The harness's edges are portable and offline-verifiable, and the
+  amnesia protocol (keys are ephemeral; the signature outlives the key)
+  removes long-lived key custody. In exchange, there is no revocation
+  story, and nothing enforces scope: the VRC relation is a free string.
+
+### 3.2 Scope narrowing: registry is ahead
+
+[VERIFIED] DelegationScope is a real narrowing model: namespaces,
+operations, expiry, and a re-delegation depth that strictly decreases and
+is enforced at creation (edge.rs:149-231). The harness VRC has no
+equivalent; its edge carries a relation label and nothing constrains what
+a delegate may re-delegate. Filed here with the same prominence as the
+convergences: on scoped delegation, kappa-registry's model is simply
+further along.
+
+### 3.3 Canonicalization: an interop seam, not a wall
+
+kappa-registry canonicalizes with dCBOR and PERMANENT numeric key
+assignments (types.rs comments; CLAUDE.md: "dCBOR is the canonical format
+for everything that participates in content-addressing"). The harness
+canonicalizes with sorted-key, whitespace-free JSON. The same object
+therefore has two different kappas in the two systems. Both agree the
+caller computes the address, so a bridge record - one object carrying
+both addresses, each re-derivable by its own law - is possible without
+either side changing. [OPEN] Whether such a bridge is worth specifying;
+UOR-ADDR / nest-uor (RFC 8785 JCS) appear to live near this exact seam
+and may already be the answer.
+
+### 3.4 Two details that rhyme
+
+- Trust state: kappa-registry computes TrustPosition at runtime and never
+  persists it, and "absence is not failure": a node with no peers is
+  Standalone, a valid state, not Degraded
+  (kappa-core/src/identity/trust.rs:1-36). The harness ecosystem's
+  admission model similarly treats an unverified state as a labeled tier
+  rather than a failure. Both refuse to let missing evidence masquerade
+  as negative evidence.
+- Self-addressing: the harness excludes the edges field from a holon's
+  own kappa preimage so an address stays stable as edges accrue
+  (HOLONS.md). kappa-registry sidesteps the same problem differently:
+  blobs never self-address (the caller supplies the key), and EpochRoot
+  addresses are computed from the Merkle root over entries 0-6 only, with
+  the signature as an optional 8th entry outside the root (CLAUDE.md,
+  EpochRoot persistence). Different mechanisms, same invariant: a
+  record's address must not depend on what is later attached to it.
+
+## 4. Questions for kappa-registry maintainers
+
+1. Is the unsigned Edge record a deliberate server-authoritative design
+   commitment, or would a self-certifying edge variant (signature in
+   metadata, verifiable after export) be in scope for federation and
+   bundle exchange? The set-reconciliation and bundle paths suggest edges
+   will cross trust boundaries eventually.
+2. Is there interest in a minimal cross-canonicalization statement (dCBOR
+   kappa vs JCS/JSON kappa) so records from adjacent UOR projects can
+   carry dual addresses?
+
+## 5. What this note does not claim
+
+- No priority claim in either direction. "Independently converged" is
+  asserted only as far as the record shows: no shared code, no shared
+  authors, different languages and purposes. [OPEN]
+- No claim that either enforcement posture dominates. Section 3.1 states
+  the trade both ways.
+- Absence claims (e.g. "no signature field on Edge", "no revocation in
+  the VRC layer") are scoped to the cited sources at the cited commit:
+  not_found_in(kappa-registry@2af8656, agentprivacy-harness HOLONS.md /
+  tools). They are statements about these trees, not about intent or
+  roadmap.
