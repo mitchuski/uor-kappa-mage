@@ -1,62 +1,70 @@
-# Issue draft for UOR-Foundation/kappa-registry
+# Opening message draft - to the UOR contact (usable as issue or direct message)
 
-Title: docs: would you accept grounded research notes under docs/?
+Framing note (lane-internal): this is not a cold call and not a request
+for permission. The shape is the Gatehouse pattern: arrive with the
+understanding already done, find the shared proverb together, and that
+recognition is what opens the door. The contribution lands wherever the
+maintainers, having run over the work, say it matters.
 
 ---
 
-Hi - I have been reading kappa-registry closely (cloned at 2af8656) and
-would like to contribute research notes as part of the community. Before
-writing a PR, I wanted to ask how you would like that shaped, since the
-repo has no CONTRIBUTING.md yet and discussions are off.
+Hey - I decided to just start the work, and contribute in my own way.
 
-The work in progress is public at
-https://github.com/mitchuski/uor-kappa-mage - notes, findings index, and
-the record of what was verified against which commit. The root of my
-interest is not new: my stack and UOR's rest on the same
-content-addressed substrate (we both independently call the address
-kappa) and share the discipline of machine-checking the algebraic laws
-we build on, so contributing here is a continuation, not a cold call.
+Some context first: this is not a cold approach. I have been building
+on UOR canon for a while - my kappa-label convention descends from
+UOR-ADDR ("the sha256 axis is canon upstream" is shipped in my public
+instruments), the ARCH-1 line in my research came out of collaboration
+with UOR research people, and my /star holospace work builds on the
+holospaces substrate. kappa-registry is the newest expression of
+ground I already stand on, so I read it closely.
 
-**The context.** I am evaluating kappa-registry as a registry for
-verifiable trust community credentials, on a path to trust graph
-formations - communities minting signed admission/attestation records
-about members and querying the resulting graph. I work on an
-independently built content-addressed trust stack (kappa-labeled records,
-ed25519-signed kappa-to-kappa delegation edges with did:key signers,
-bilateral witness admission ceremonies), and reading your identity layer
-at source level, the convergence is striking: IdentityAssertion is a
-complete trust-credential primitive (signed, faceted, expiring, with the
-self-asserted / peer-verified / threshold-attested basis ladder), and
-assert_double_entry is exactly the atomic bilateral mint our edge rule
-specifies ("only the counterparty's signature mints it") but never
-implemented. Your machinery and our ceremony designs meet in the middle
-without either side bending.
+I have been reading it at source level (cloned at 2af8656) and put
+what I found into a public working repo:
 
-**What I have in mind.** Short, source-verified convergence and overlap
-notes under `docs/notes/` (or `docs/research/`, your call), written as
-the evaluation proceeds - each grounded in shipped behavior with file and
-line citations, analysis and comparison rather than speculative
-architecture. I read the arc of PR #7 and take its lesson: proposals that
-race the implementation get superseded; notes anchored to what the code
-actually does stay useful. Two are drafted (identity/delegation
-convergence; the credential-registry assessment with a minimal pilot
-design), with countersigning ceremonies, federation posture, and
-admission gating as likely follow-ons. Happy to share drafts here first
-if you prefer to see them before deciding on a docs lane.
+https://github.com/mitchuski/uor-kappa-mage
 
-**Two small housekeeping items I am also happy to PR separately:**
+The short version of why: I want to use kappa-registry as a registry
+for verifiable trust community credentials, on a path to trust graph
+formations - and reading your identity layer, I found we have been
+walking the same path from opposite ends. The things I would call our
+shared proverb, each verified at file and line in the notes:
 
-1. The README's design reference links to `docs/kappa-registry.md`, but
-   that file is not on main or any public branch (your review on #7 also
-   cites it). If you have it locally, committing it would fix the broken
-   link; if useful I can help draft it from the README + code.
-2. The README states "MIT OR Apache-2.0" but there are no LICENSE-MIT /
-   LICENSE-APACHE files in the tree, so GitHub detects no license. I can
-   PR the standard texts.
+- an identity anchor is a kappa of key material - which is exactly the
+  did:cid claim my stack makes ("identity is a content address");
+- your AsserterAnchor can only be constructed through signature
+  verification - my Law L5, "a kappa is never trusted, only
+  re-derived", enforced in your type system;
+- assert_double_entry is the atomic bilateral mint - "A about B" and
+  "B about A" under one epoch advance. My trust-graph spec has exactly
+  this rule ("only the counterparty's signature mints the edge") and
+  never built it. You built it.
+- we both call the address kappa - and on my side that is not parallel
+  invention: my shipped instruments tag the kappa-label "a UOR-ADDR
+  content address; the sha256 axis is canon upstream". The name comes
+  from shared canon, which is better than coincidence: UOR is upstream
+  of both of us.
 
-House rules noted from AGENTS.md: conventional commits, no AI
-attribution trailers, ASCII punctuation, files under 500 lines. The notes
-would follow all of that.
+One substrate, two readings. My side brings ceremony semantics
+(consent-first invitation, bilateral witness, human-held admission
+doors, the DTG cred spec vocabulary I work on as DTGWG ZKP TF
+co-chair); your side brings the registry mechanics (the mint, scoped
+delegation with enforced narrowing, absence proofs, signed roots). The
+notes in the repo map both directions honestly, including where your
+side is simply ahead (DelegationScope) and where mine is (offline
+self-certifying edges).
 
-Is a `docs/notes/` lane something you would take? If yes, I will open a
-draft PR with the first note.
+So rather than ask upfront what a contribution lane should look like:
+the work is there, it will keep growing (convergence and overlap notes,
+and a small pilot design for minting a real community credential class
+through assert_double_entry), and when you have had a chance to run
+over it, point me at whatever you consider important - that is where I
+will contribute, in whatever form fits your repo. That is how my own
+gatehouse works: understanding is the key, and I would rather show up
+with it proven than ask for the door first. Small immediate
+offers if useful: the README's docs/kappa-registry.md link currently
+resolves nowhere public, and the tree has no LICENSE files despite the
+MIT OR Apache-2.0 line - happy to PR either.
+
+House rules noted from AGENTS.md (conventional commits, no AI
+attribution trailers, ASCII, under 500 lines) - anything that folds in
+will follow them.

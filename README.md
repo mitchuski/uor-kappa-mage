@@ -13,6 +13,30 @@ vendored, never edited - attribution discipline). This directory is the
 method layer: drafts, notes, and the record of what was actually verified
 against the clone.
 
+**What this repo is: an expansion, run as a mage process.** This is an
+expansion of UOR-Foundation/kappa-registry - not a fork (no code is
+changed here) but an expansion in the understanding dimension: research
+notes, corpus sweeps, and convergence findings that grow around the
+upstream repo. And it deliberately does NOT sit as a pile of
+contributions in the upstream review queue. The reason is the mage
+process (the *_mage pattern this repo's name carries): understanding is
+built and PROVEN here first - fleet research runs against the whole
+corpus, gated reviews before every publish, claim tiers on every
+statement, chronicles of every session - until the lane holds a proof
+of understanding. Only then does anything fold in, and only the pieces
+the maintainers, having run over the work, decide are important. The
+same shape as a gatehouse, and the principle has a name:
+**understanding as key**. The key that opens a door is proven
+understanding - not status, not a credential, not a pile of PRs. You
+arrive with the understanding already done, the shared recognition
+opens the door, and what enters is what the keeper admits. (This is
+also what the lane proposes trust credentials should attest: the KY-A
+gate issues only after a passed understanding challenge, the Trust
+Tasks understanding ceremonies seal bilateral comprehension, and the
+acceptance flow's publication rite binds understanding - not just
+identity - to the act. Understanding as key is the mission sentence
+read back at itself.)
+
 **Publication shape**: this repo publishes whole under Mitch's account;
 accepted pieces then fold into upstream kappa-registry through maintainer
 review (see PATHWAY.md section 3, the fold plan), so the contribution
@@ -51,6 +75,12 @@ lands on what the maintainers decide is important.
   fork, write refusal as design)
 - 05 admission gating: assertion basis ladder + absence proofs vs KY-A
   gates and acceptance-flow registries (human door outside the registry)
+- 06 the DTG cred spec mapping: the ToIP DTGWG credential types (VMC /
+  VIC / VPC / VEC / VWC / VRC + r-card) expressed on kappa-registry
+  primitives - the vocabulary layer for the pilot, and the three-way
+  reconciliation of the VRC (spec's bare relationship attestation,
+  agentprivacy's promise bundle, registry's double-entry mint). See
+  CONNECTIONS.md section 11.
 
 ## Upstream house rules (from kappa-registry AGENTS.md / CLAUDE.md)
 

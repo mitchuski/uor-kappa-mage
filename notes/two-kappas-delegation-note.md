@@ -10,18 +10,27 @@ or OPEN (a question this note does not settle).
 
 ## 1. The observation
 
-Two codebases with no shared code arrived at the same three-part design:
+Two codebases with no code shared between them arrived at the same
+three-part design:
 
 1. an identity is the content address (kappa) of key material;
 2. a delegation is a typed edge between two content-addressed identities;
 3. an address is never trusted, only re-derived.
 
-kappa-registry (Rust, multi-protocol registry server) and the agentprivacy
-harness holon/VRC layer (zero-dependency Node tooling for verifying
-AI-agent work) were built for different purposes, at different scales, in
-different languages. Both independently named the content address "kappa".
-The convergence on structure is the interesting datum; the divergence on
-enforcement posture is the useful one.
+The lineage context matters and is stated up front: the agentprivacy
+side stands on UOR canon deliberately - its kappa-label convention is
+tagged in shipped code as "a UOR-ADDR content address; the sha256 axis
+is canon upstream" (star/sigil), and the collaboration with UOR
+research predates this note (First-Person record, 2026-08-17; see also
+the ARCH-1 lineage in the agentprivacy research corpus). The shared
+NAME kappa is therefore shared canon, not coincidence. What this note
+claims as convergence is the MECHANISM layer: kappa-registry (Rust,
+multi-protocol registry server) and the agentprivacy holon/VRC layer
+(zero-dependency Node tooling for verifying AI-agent work) each built
+delegation-as-signed-edge over that substrate for different purposes,
+in different languages, with no cross-reference in either tree
+(section 5). Same ground by lineage; same mechanisms by convergence -
+and the divergence on enforcement posture is the useful datum.
 
 ## 2. The shared shape, side by side
 
@@ -170,9 +179,16 @@ and may already be the answer.
 
 ## 5. What this note does not claim
 
-- No priority claim in either direction. "Independently converged" is
-  asserted only as far as the record shows: no shared code, no shared
-  authors, different languages and purposes. [OPEN]
+- No priority claim in either direction. The SUBSTRATE is shared
+  lineage, not convergence: the agentprivacy kappa convention descends
+  from UOR-ADDR canon, and the collaboration with UOR research
+  predates this note. "Independently converged" is asserted ONLY of
+  the mechanism layer (delegation-as-signed-edge, the bilateral mint,
+  the closed-constructor discipline), and only as far as the record
+  shows: no cross-reference in either tree
+  (not_found_in(kappa-registry@2af8656): agentprivacy/uor-addr
+  references; not_found_in(dual-agent-harness): kappa-registry
+  references). [OPEN]
 - No claim that either enforcement posture dominates. Section 3.1 states
   the trade both ways.
 - Absence claims (e.g. "no signature field on Edge", "no revocation in

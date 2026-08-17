@@ -72,6 +72,29 @@ orientation, not citation. F-numbers are stable.
   superseded because it raced the implementation. LESSON: notes anchor
   to shipped code, never speculative architecture.
 
+Added by fleet run 01 (2026-08-17, fleet/runs/RUN_01_REPORT.md):
+
+- **F11** `AbsenceProof` is a distinct shipped primitive
+  (`identity/absence.rs:1-27`): AKD non-membership per subject+facet
+  (its own test facet is "sanctions/ofac"). Caveat: at 2af8656 the
+  HTTP handler's negative branch returns a "nonmembership" string
+  literal, not the proof_bytes the struct defines - a small upstream
+  contribution candidate.
+- **F12** A typed `Revocation` primitive ships
+  (`identity/revocation.rs:1-50`): grow-only set of voided assertions
+  with a RevocationReason enum - the exact object the DTG cred spec
+  defers and the ZKP TF flags as its open registry question (S9 Q5).
+- **F13** `EpochWitness` / `WitnessReceipt` (`witness.rs:1-25`):
+  external witnessing of REGISTRY STATE, deliberately distinct from
+  VWC relationship witnessing - two witness layers, one word.
+- **F14** Blob-layer address coincidence: `kappa_from_bytes` hashes
+  RAW bytes ("sha256:" + hex, explicitly not dCBOR-first,
+  `kappa/compute.rs:136-152`), so a harness holon's canonical-JSON
+  preimage bytes ingested as a blob receive the IDENTICAL address
+  string on both sides. The dCBOR/JSON divergence applies only to
+  registry-native structured records - the cross-canonicalization
+  bridge is partly free.
+
 ## 2. The upstream contract (non-negotiable when converting for PR)
 
 From kappa-registry `AGENTS.md` / `CLAUDE.md`:

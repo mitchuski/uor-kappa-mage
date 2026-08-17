@@ -35,9 +35,9 @@ Three properties matter for community use:
 1. **The basis ladder is an attestation-strength tier.** self-asserted <
    peer-verified < threshold-attested is a native encoding of how much
    community weight stands behind a claim - directly cognate to admission
-   tier ladders (e.g. a PROVEN..MYTH pathway, or a VERA vs MIRAGE
-   verdict) where the tier travels WITH the claim instead of being
-   context a verifier must reconstruct.
+   tier ladders (e.g. a PROVEN..MYTH pathway, or the KY-A gate's closed
+   verdict lexicon VALIDATED / MIRAGE / BLOCKED) where the tier travels
+   WITH the claim instead of being context a verifier must reconstruct.
 2. **threshold-attested is backed by real cryptography.** FROST threshold
    signatures ship in kappa-core (crypto/frost.rs; frost-ed25519 /
    frost-p256 / frost-secp256k1 in the dependency set) [VERIFIED
@@ -103,11 +103,16 @@ shipped code, not roadmap:
 - **Scoped delegation with narrowing**: DelegationScope with enforced
   strictly-decreasing re-delegation depth (note 01, section 3.2) - the
   transitive-trust control every web-of-trust eventually needs.
-- **Auditable graph state**: namespace roots, signed roots, and
-  inclusion proofs (README, kappa-distribution extensions) [REPORTED];
-  epoch roots as Merkle trees [VERIFIED, CLAUDE.md EpochRoot section].
-  A community can publish a signed root of its credential state and
-  members can hold inclusion proofs.
+- **Auditable graph state**: epoch roots as Merkle trees [VERIFIED,
+  CLAUDE.md EpochRoot section]; root signing and inclusion proofs
+  exist with two run-01-verified caveats: the root signature is minted
+  per-request over (ns, root, timestamp) when ?signed=true - persisted
+  epoch roots are stored UNSIGNED in both shipped stores - and the
+  HTTP proof endpoint /_root/proof/{name} returns index metadata
+  without the Merkle path, so tag inclusion is not client-verifiable
+  at the wire at 2af8656 (the merkle_proof/merkle_verify primitives
+  exist and are tested in kappa-core; wiring them into the endpoint is
+  a small upstream contribution candidate).
 - **Federation between communities**: epoch probes, set reconciliation,
   and graph diff (have/want) [REPORTED: README; kappa-reconcile crate
   present]. Two community registries can reconcile credential sets

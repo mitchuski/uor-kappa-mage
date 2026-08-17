@@ -7,10 +7,27 @@ onto that mission: what it contributes, what it gains, and what could
 fold upstream. Each connection names its home repo so an agent can walk
 to the source.
 
+**Run 01 sweep (2026-08-17).** Every section below was researched by a
+12-seat fleet run against the whole corpus
+(fleet/runs/RUN_01_REPORT.md). All twelve returned
+HOLDS_WITH_CORRECTIONS. The hard factual corrections are applied
+inline; the per-section refinements, new overlaps, and sharpened
+directions live in the run report, which is the authoritative
+deepening of this file until they are folded into notes.
+
 ## 0. The root: one substrate, checked law
 
 This collaboration with the UOR Foundation did not start with
-kappa-registry. Its root is that both bodies of work stand on the same
+kappa-registry - it is a standing relationship, not a discovery. The
+agentprivacy kappa-label convention descends from UOR-ADDR canon
+("the sha256 axis is canon upstream", shipped in star/sigil and
+spellweb); the ARCH-1 line in the agentprivacy research corpus came
+out of collaboration with UOR research people; the /star holospace
+work builds on the UOR holospaces substrate; and the UOR-convergence
+skill family (section 12) has encoded the overlap since early 2026.
+kappa-registry is the newest UOR expression of a substrate the
+agentprivacy stack already stands on, and this lane continues that
+relationship. The root is that both bodies of work stand on the same
 ground layer and hold it to the same standard:
 
 - **The same substrate.** Content addressing - same bytes, same address,
@@ -19,8 +36,15 @@ ground layer and hold it to the same standard:
   document (agentprivacy-docs/research/uor-atlas-utqc-overlap.md,
   2026-07-01) rated this "same substrate, restated" at operational
   confidence: the agentprivacy content-addressing layer "is the same
-  UOR primitive the Foundation is now leaning on". Both sides
-  independently named the address kappa.
+  UOR primitive the Foundation is now leaning on". Both sides call the
+  address kappa - and run 01 corrected the lineage: this is shared
+  canon, not independent invention. The agentprivacy instruments tag
+  the kappa-label "a UOR-ADDR content address; the sha256 axis is
+  canon upstream" (star/sigil, spellweb cityKey.ts), while
+  kappa-registry@2af8656 carries no uor-addr reference, so the
+  registry-side lineage is untraceable on disk [OPEN]. The naming
+  observation is note 01's (2026-08-17), not the 2026-07-01
+  assessment's.
 - **Algebra as checked law, not decoration.** Both frameworks rest on
   explicit finite algebraic structure whose laws are machine-verified
   on every run, never taken on faith: the agentprivacy harness proves
@@ -79,12 +103,17 @@ becomes the read-side consumer: EdgeQuery feeds spellweb graph views,
 so the City's trust graph is visualized from registry state rather than
 hand-maintained.
 
-## 3. KY-A / Kyra Gatehouse (kyra_gatehouse: KYRA GATE, VERA/MIRAGE, 214 assertions, agent admission)
+## 3. KY-A / Kyra Gatehouse (disk: ~/gatehouse-kya; remote: mitchuski/kyra_gatehouse. KYRA GATE, 214 assertions, agent admission)
 
 **What it contributes.** A worked admission-credential practice: gates
-an agent must pass, verdicts (VERA = verified, MIRAGE = failed) that are
+an agent must pass, a frozen closed verdict lexicon (VALIDATED = fly,
+MIRAGE = sandbox, BLOCKED = hold - run 01 correction: VERA and MIRAGE
+are the demo-agent PERSONAS, not verdicts) whose verdicts are
 themselves claims worth registering, and the interop discipline (impl2
-both ways).
+both ways). Run 01 also found the gate already MINTS bilateral
+credentials: a W3C VC 2.0 VRC with exactly two proofs, two distinct
+parties, issued only at VALIDATED after human approval - a running
+bilateral producer one re-expression away from assert_double_entry.
 
 **What it gains.** A registry expression: an admission verdict becomes
 an `IdentityAssertion` (facet = the gate, value = the verdict record,
@@ -92,19 +121,32 @@ basis = "peer-verified" or "threshold-attested"), standing checks become
 AKD absence proofs ("no revocation exists for this subject" - F3, F8).
 Note 05 (admission gating) develops this mapping.
 
-## 4. DTG ZKP TF acceptance flow (dtgwg-zkp-tf-mage: registry/ACCEPTANCE-FLOW.md, gates A-G, human admission, entry registry)
+## 4. DTG ZKP TF acceptance flow (disk: ~/dtgwg-cred-spec-main_mage; remote: mitchuski/dtgwg-zkp-mage. registry/ACCEPTANCE-FLOW.md, gates A-G, human admission)
+
+Run 01 correction: the acceptance registry lives in
+dtgwg-cred-spec-main_mage, NOT dtgwg-zkp-tf-mage (that is the clone of
+trustoverip/dtgwg-zkp-tf and has no registry/).
 
 **What it contributes.** The pilot credential class (note 02 section 6):
-a real, running acceptance registry with external entries (first
-external run accepted 2026-08-14) whose shape - machine-checked gates,
-HUMAN admission and push, disclosed agent operation - is exactly the
-"human door outside the registry" property the pilot needs.
+a real, running acceptance registry with the first external entry
+(0006-gg-affinidi, accepted 2026-08-14) whose shape - machine-checked
+gates A-G, HUMAN admission (gate C) and publication (gate G), disclosed
+agent operation - is exactly the "human door outside the registry"
+property the pilot needs. Run 01 found the double-entry pair already
+latent in each submission record: the runner's "position: ratify" leg
+and the TF's "verdict" leg sit in one JSON file - the pilot conversion
+is a split-and-sign of an existing record, not an invention. And
+runtime 07-trust-graph-formation (same repo, G1-G8, 11/11 tests) is
+the edge-admissibility POLICY layer the registry's mint mechanics lack.
 
 **What it gains.** Each acceptance entry expressed as a double-entry
 assertion pair (TF asserts acceptance about the runner; runner asserts
-terms-acceptance about the TF), minted atomically. The existing
-markdown registry stays the human-readable face; kappa-registry becomes
-the verifiable substrate under it.
+terms-acceptance about the TF), minted atomically. The JSON records
+(x10-submission/v0) are the machine face that canonicalizes into
+assertion value bytes; the built site stays the human-readable face;
+kappa-registry becomes the verifiable substrate under both. True first
+step (run 01): seats.json carries no key material, so seat-to-anchor
+binding via /identity/binding is step zero.
 
 ## 5. Trust Tasks TF specs (agent-admission x6 KY-A, understanding x4)
 
@@ -146,10 +188,16 @@ sibling embassies when reachable.
 ## 8. The Programme method (agentprivacy-docs: pipeline gates P0-P4, claim tiers, adversarial lit review)
 
 **What it contributes.** The method these notes are WRITTEN with:
-claim tiers (VERIFIED/REPORTED/OPEN mirror PROVEN/REPORTED/OPEN),
-file-line citation discipline, absence reported as
-not_found_in(corpus, scope), negative results at win-prominence, and
-the non-delegable completion gate (P4 = the door). The notes carry the
+an epistemic tier ladder (the notes' VERIFIED/REPORTED/OPEN maps to
+the HARNESS's GR-2 ladder PROVEN/DERIVED/REPORTED/OPEN/MYTH - run 01
+correction: the Programme's own "claim tiers" are its AUDIENCE tiers
+S|A|G|P|D, a different object), file-line citation discipline, absence
+reported in the notes' commit-scoped form
+not_found_in(tree@commit, scope) (the Programme runtime's
+canonical form is not_found_in_corpus(n, scope)), negative results at
+win-prominence, the litreview judge vocabulary
+SURVIVES/NARROWED/COVERED with verdicts as candidates only, and the
+non-delegable completion gate (P4 = the door). The notes carry the
 Programme's honesty standard into a new community - which IS the
 contribution style Mitch ruled: convergence and overlap research.
 
@@ -187,6 +235,70 @@ live instrument rather than a table. The read-side pipeline would be:
 registry (mint, hold) -> spellweb (graph semantics, section 2) ->
 /star instruments (public rendering). The feed producer already exists
 on the harness side; the registry adapter is the only new piece.
+
+## 11. The DTG Credentials Core Specification (ToIP DTGWG, Working Draft v1.0)
+
+**What it contributes.** The credential VOCABULARY the mission sentence
+implies: the DTG cred spec (trustoverip.github.io/dtgwg-cred-spec/)
+defines the verifiable trust community credential types - VMC
+(membership), VIC (invitation), VPC (persona), VEC (endorsement), VWC
+(third-party witness attestation), VRC (relationship) - plus the r-card,
+with a ZK layer for possession proofs and selective disclosure. Mitch
+co-chairs the DTGWG ZKP Task Force, so this connection is a standing
+commitment, not a citation of convenience.
+
+**The mapping (candidate, to be developed as a note).**
+
+| DTG cred spec | kappa-registry primitive |
+|---|---|
+| VRC (bilateral relationship) | assert_double_entry - the atomic bilateral mint (F4) |
+| VWC (witness attestation, taskContext) | assertion basis "peer-verified" / "threshold-attested" (F3) |
+| VMC (membership) | assertion facet + AKD absence proof for standing (F3, F8) |
+| VIC (invitation) | consent-first admission edge (T4: invitation, not attack) |
+| VPC (persona to relationship) | /identity/binding - external identifier to anchor (F1 seam) |
+| VEC (endorsement on an edge) | Assertion edge with value_kappa pointing at the signed claim |
+| r-card (self-updating, planned VDS) | kappa-registry as the verifiable data store under the card |
+| ZK possession / selective disclosure | open seam: registry signed roots + inclusion proofs meet the TF's ZK layer |
+
+**What each side gains.** The cred spec gains a candidate registry
+substrate whose bilateral mint and absence proofs are shipped code; the
+lane gains a standards-grade type system for the pilot (the acceptance
+entry of section 4 becomes a typed credential, not an ad-hoc record);
+and the agentprivacy VRC's richer promise-bundle semantics - already
+flagged in the corpus coherence review as a contribution surface toward
+the spec - get a place where all three readings can be reconciled.
+
+**Boundary.** The cred spec is another community's working draft under
+ToIP governance; this lane cites the public draft and maps to it. Any
+contribution TO the spec routes through DTGWG process, not through this
+repo - same review-gated fold discipline, different upstream.
+
+## 12. The agentprivacy-skills UOR family (PUBLISHED - github.com/mitchuski/agentprivacy-skills, Apache-2.0)
+
+**What it contributes.** A published, licensed skill family that already
+encodes the UOR convergence as loadable agent equipment
+(agentprivacy-skills-v5/):
+
+| Skill | Layer | UOR relevance |
+|---|---|---|
+| agentprivacy-content-addressing | privacy-layer | the shared substrate itself - assessed as "the same UOR primitive" in the corpus overlap review (CONNECTIONS section 0) |
+| agentprivacy-uor-toroidal | privacy-layer | explicitly a UOR correspondence skill: toroidal manifold mapping, 96 vs 192 edge structures, the conjectured ZKP reduction - and it marks its own claims speculative, which IS the register discipline |
+| agentprivacy-atlas-geometry | privacy-layer | the 96-vertex Atlas side of the open 24-vs-96 seam |
+| agentprivacy-ring-algebra | privacy-layer | the Z/64Z ring - carries the guard against importing the non-abelian braid algebra as if it were the ring |
+| agentprivacy-topologist | persona | the boundary-reading persona; the seat equipment for algebra/geometry research |
+| agentprivacy-toroidal-witness | role | the topological-ZK witness role |
+| agentprivacy-dihedral-sovereignty, agentprivacy-network-topology | privacy-layer | adjacent structure skills, loaded as needed |
+
+**What it gains / suggestion.** Two directions. Inward: these skills
+are the persona-and-skill EQUIPMENT layer for the research fleet
+(fleet/AUTORESEARCH.md section 8) - a seat researching the algebra root
+boots the topologist persona plus ring-algebra plus atlas-geometry, and
+inherits their built-in guards. Outward: because the family is
+published under Apache-2.0, the UOR community can load the same
+equipment - a kappa-registry contributor could boot
+agentprivacy-content-addressing and read the registry with the same
+conceptual toolkit, which makes the skills themselves a contribution
+surface, not just an internal asset.
 
 **The composed picture.** The full stack, one line each:
 
