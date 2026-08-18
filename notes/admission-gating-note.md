@@ -1,11 +1,12 @@
 # Admission gating: registering the outcome, keeping the door human
 
-Status: draft v1, 2026-08-18. Note 05 of the series (see README). Companion
-to note 02 (the mission note) and note 03 (countersigning ceremonies).
-Source-verified against UOR-Foundation/kappa-registry at commit 2af8656.
-Tiers as in note 01: VERIFIED / REPORTED / OPEN. Fleet run 01
-(fleet/runs/RUN_01_REPORT.md, seats 3-5) supplied candidate findings; every
-claim repeated here was re-verified against source this session.
+Status: draft v2, 2026-08-18 (v1 same day; v2 folds the refuter-fleet
+corrections of RUN_02_REPORT.md T7 and T8 - the mapping is now stated
+WITH its losses, several of which are the note's best contribution
+candidates). Companion to note 02 (the mission note) and note 03
+(countersigning ceremonies). Source-verified against
+UOR-Foundation/kappa-registry at commit 2af8656. Tiers as in note 01:
+VERIFIED / REPORTED / OPEN.
 
 ## 1. The question
 
@@ -70,9 +71,40 @@ An admission outcome as an `IdentityAssertion`
 | signature | the authority's signature over fields 0-6 |
 
 And the bilateral form: admission is a relationship, not a unilateral
-stamp (note 03 section 3.3, the notBilateral rule), so the full expression
-is an `assert_double_entry` pair - authority-asserts-admission about the
-agent, agent-asserts-terms about the authority - minted atomically.
+stamp (note 03 section 3.3, the notBilateral rule), so the full
+expression is a reciprocal assertion pair - authority-asserts-admission
+about the agent, agent-asserts-terms about the authority - recorded via
+the double-entry shape behind the gated caller note 02 v2 specifies
+(the run-02 correction applies here in full: nothing ships that gate).
+
+The mapping's LOSSES, enumerated (v2, RUN_02_REPORT.md T7 - filed
+before the field table so no reader takes the table as lossless):
+
+1. **Bilaterality**: the issued VRC is well-formed only with exactly
+   two proofs by two distinct parties over the SAME bytes; an
+   IdentityAssertion carries one asserter and one signature, and the
+   double-entry pair is two parties signing DIFFERENT bytes. The
+   agent's counter-signature over the same credential has no slot.
+2. **Immediate revocation**: the gate's revocation "fails verification
+   everywhere, immediately" via a live status check; on the registry
+   side revocations never reach the AKD and the revoke handler is
+   unauthenticated at 2af8656 (section 3.5).
+3. **The two-gate evidence conjunction**: the VRC schema requires both
+   gate evidences; a facet/value pair has one slot, and the ledger
+   event the value points at stores payloadDigest - a hash of the
+   payload - so vrcDigest, status index, and the evidence hashes are
+   not recoverable from the pointer chain alone.
+4. **Verdict polarity**: refusal events (vrc.refused, sandbox
+   manifests) are audit events too, so an assertion pointing at "the
+   verdict event" is shape-identical for admitted and refused agents -
+   existence of the assertion must never be read as admission without
+   dereferencing.
+
+What survives cleanly [VERIFIED]: the validity-window leg
+(valid_from_ms / valid_until_ms map exactly), the facet-as-gate-id
+convention, and the audit-chain anchoring use (section 3.2's second
+use). The mapping is a lossy projection with named losses - useful
+precisely because the losses are named.
 
 ### 3.1 Subject: the DID-to-anchor bridge is mostly shipped
 
@@ -105,18 +137,29 @@ registry a second use the practice currently lacks: anchoring ledger
 chain heads as kappa blobs under epoch witnessing gives the audit chain
 third-party anchoring.
 
-### 3.3 Basis: rungs are ceremony shapes, not synonyms
+### 3.3 Basis: a convention to be built, not a correspondence to cite
 
-The basis ladder (assertion.rs:8-9) maps to ceremony shapes, not to
-interchangeable labels:
+REVISED in v2 (T7): the v1 draft mapped rungs to ceremony shapes as if
+the correspondence existed on both sides. The corrected state:
 
-- "self-asserted": the agent's own application claims (pre-gate).
-- "peer-verified": a single-supervisor ceremony - one human authority
-  approved on the record (the gate's standard shape).
-- "threshold-attested": multi-authority pooling. The practice has a
-  corpus counterpart (the gate's two-authority pooling act), and upstream
-  FROST backs the rung cryptographically [VERIFIED presence; signing flow
-  unexercised - OPEN, note 03 section 2.2].
+- [VERIFIED] basis is unvalidated free text at 2af8656 - the assert
+  handler defaults it to "self-asserted" and nothing checks the string
+  or binds "threshold-attested" to the FROST machinery.
+- The "single supervisor = peer-verified" reading needs care: basis
+  states how the ASSERTER knows, and a supervisor asserting the
+  outcome of a ceremony it conducted is attesting its own act - closer
+  to self-attestation in the registry's own semantics. An honest
+  convention would reserve "peer-verified" for a second authority's
+  verification of the ceremony record.
+- "threshold-attested" has NO current ceremony counterpart: the gate's
+  Act II pooling is bundle EXCHANGE between independent
+  single-supervisor ceremonies, not joint issuance
+  (not_found_in(gatehouse-kya, any threshold or multi-authority
+  issuance path)); FROST presence upstream remains unexercised.
+
+The rungs are therefore a vocabulary a community must DEFINE (which
+ceremony shape earns which rung, enforced at its own door), not a
+shipped correspondence. Filed as convention design, tier [OPEN].
 
 ### 3.4 Standing: absence proofs, with the convention stated
 
@@ -127,21 +170,26 @@ identity/absence.rs defines AbsenceProof, whose own test facet is
 "sanctions/ofac" - standing checks are the upstream author's own use
 case). Two refinements the mapping needs:
 
-1. **A facet publication convention.** The absence endpoint proves no
-   ASSERTION exists at subject+facet. Revocations are stored under
-   revocation-tags, not as subject+facet AKD labels - so "no strike
-   exists for this subject" requires the community to publish strikes as
-   assertions on a conventional facet (e.g. `strikes/<gate>`), and check
-   absence there. The convention is cheap but must be stated, or the
-   check proves the wrong absence.
-2. **The negative branch is currently a string, not a proof** [VERIFIED].
-   At 2af8656 the handler's absence branch returns
+1. **A facet publication convention - necessary but NOT sufficient
+   (v2 sharpening, T7).** The absence endpoint proves no ASSERTION
+   exists at subject+facet. Revocations are stored under
+   revocation-tags AND never published to the AKD at all
+   (not_found_in(kappa-registry@2af8656, crates/): any akd.publish of
+   a revocation - the sole publish site covers assertion publishes),
+   so on shipped code no facet convention can make AKD absence attest
+   non-revocation. The convention (publish strikes as assertions on a
+   conventional facet, e.g. `strikes/<gate>`) fixes the addressing
+   half; publishing revocation-class events into the AKD is an
+   upstream change the mapping needs (section 6).
+2. **The negative branch is currently a string, not a proof**
+   [VERIFIED]. At 2af8656 the handler's absence branch returns
    `"proof": "nonmembership"` - a literal - rather than the
-   `AbsenceProof.proof_bytes` the struct defines
-   (kappa-module-identity/src/lib.rs:505-541 vs identity/absence.rs).
-   The design is sound; the shipped negative proof is weaker than the
-   type promises. Filed as a small upstream contribution candidate
-   (section 6).
+   `AbsenceProof.proof_bytes` the struct defines, AND it treats any
+   lookup error as absence (the Err branch is the absence branch), so
+   a storage failure reads as good standing. AbsenceProof itself is
+   constructed nowhere outside its own test. The design is sound; the
+   shipped negative proof is weaker than the type promises. Filed as a
+   contribution candidate (section 6).
 
 ### 3.5 Revocation: the deferred object, shipped
 
@@ -151,9 +199,18 @@ superseded, erroneous, privilege-withdrawn, cessation-of-operation)
 (kappa-core/src/identity/revocation.rs). The gate's practice requires
 exactly this ("the supervisor can revoke it, which fails verification
 everywhere, immediately" - issuance.py:7-8), and the DTG credential spec
-work explicitly defers its registry revocation question. A shipped,
-typed, reasoned revocation set over content-addressed assertions is the
-strongest single "already there" in this note.
+work explicitly defers its registry revocation question.
+
+v2 caveat (T7/T8/T10, judge-verified): the TYPE is the strong part;
+the shipped WRITE PATH is not. At 2af8656 the revoke handler takes the
+asserter from the request body and never verifies the optional
+signature - where the assert path cryptographically derives the
+asserter from a verified signature in the same file - so revocation
+marks are third-party writable, and permanent in a grow-only set with
+no repair route. The asymmetry against the assert path makes this
+read as not-yet-built rather than intended; wiring
+`asserter_from_signature` into the revoke path is the note's sharpest
+contribution candidate (section 6).
 
 ## 4. The external-anchor interface already exists in the spec family
 
@@ -167,13 +224,34 @@ digests and tier only - no challenge content." The issue task's
 `payload.ext` is the designated carry slot, and revocation MUST mirror to
 the same registry.
 
-kappa-registry fits this interface with shipped primitives and zero spec
-changes: the anchored entry is the IdentityAssertion (digests and tier
-only - which section 3.2's value convention already satisfies), the
-mirror obligation lands on the Revocation set, and discoverability is
-resolve plus EdgeQuery. The spec family, written without any reference to
-kappa-registry (not_found_in(dtgwg-trust-tasks-tf specs/, grep kappa/UOR:
-zero matches), independently specified the slot this registry can fill.
+NARROWED in v2 (T8): kappa-registry can HOST this interface with zero
+Trust Tasks spec changes - as a promise-discipline deployment, not an
+enforced one. The distinction, each leg verified at 2af8656:
+
+- The anchored entry is the IdentityAssertion with value bytes
+  VOLUNTARILY limited to digests+tier: the identity path has no filter
+  or schema hook (the OCI blob path does), so "digests and tier only"
+  is a discipline the gate authority keeps, not one the registry can
+  enforce.
+- The mirror obligation lands on the Revocation set - but the shipped
+  revoke endpoint is unauthenticated (section 3.5), so mirror marks
+  are forgeable by third parties and permanent in a grow-only set; and
+  the mandatory RevocationReason enum carries MORE than the spec's
+  "mark and digest only" clause allows, so compliance needs a pinned
+  constant reason.
+- Reverse-DNS namespace binding to a registry instance is pure
+  out-of-band convention - nothing ships it on either side.
+- Discoverability works through a composite path (the blob GET ignores
+  its namespace segment, plus edge listing); the resolve endpoint
+  returns neither the assertion value nor its kappa, so a relying
+  party cannot match an AnchorRef.ref against resolve output directly.
+
+"Anchors are evidence, never authority" survives - precisely because
+the Trust Tasks status endpoint stays authoritative and the kappa
+anchor stays evidence. The spec family, written without any reference
+to kappa-registry (not_found_in(dtgwg-trust-tasks-tf specs/, grep
+kappa/UOR: zero matches)), independently specified a slot this
+registry can host today and could enforce with the section-6 changes.
 
 ## 5. Gaps, both directions
 
@@ -211,8 +289,9 @@ On the practice side, filed with the same prominence:
 
 1. Should the absence endpoint's negative branch emit
    `AbsenceProof.proof_bytes` (the AKD non-membership proof) instead of
-   the "nonmembership" literal? The primitive exists; wiring it in is a
-   small, conformance-testable change the lane would prepare if welcome.
+   the "nonmembership" literal - and distinguish lookup errors from
+   true absence? The primitive exists; wiring it in is a small,
+   conformance-testable change the lane would prepare if welcome.
 2. Is per-facet schema governance of assertion values in scope - a
    facet-to-schema-scope mapping on the identity path, parallel to the
    existing OCI-path validation?
@@ -223,6 +302,16 @@ On the practice side, filed with the same prominence:
    "publish strikes as assertions on a conventional facet, prove absence
    there" the pattern the AKD design anticipates (the sanctions/ofac test
    facet suggests yes)?
+5. (added in v2) Is signature verification on the revoke and
+   succession paths planned? The assert path verifies via
+   asserter_from_signature in the same file; mirroring that check into
+   revoke_handler (and defining signable bytes for IdentitySuccession)
+   would authenticate the revocation set and is work the lane would
+   prepare.
+6. (added in v2) Should revocation-class events publish into the AKD,
+   so absence proofs can attest non-revocation? Today only assertion
+   publishes reach the AKD, which limits standing checks to
+   assertion-absence.
 
 ## 7. What this note does not claim
 

@@ -1,6 +1,8 @@
 # Two kappas: convergent designs for content-addressed identity and delegation-as-edge
 
-Status: draft v1, 2026-08-17. Source-verified against
+Status: draft v2, 2026-08-18 (v1 2026-08-17; v2 folds the refuter-fleet
+corrections of fleet/runs/RUN_02_REPORT.md, sections 2.1, 2.3, and 3,
+filed at the prominence of the original claims). Source-verified against
 UOR-Foundation/kappa-registry at commit 2af8656 and
 mitchuski/agentprivacy-harness (public; kappa/VRC layer landed 2026-07-13).
 Written for a proposed docs/notes/ lane; every load-bearing claim carries a
@@ -49,7 +51,18 @@ application states it directly: "a did:cid identity is a holon
 (content-addressed), a did:key is its signer" (HOLONS.md, section
 "The identity application").
 
-Same claim, two vocabularies: identity = content address of key material.
+REVISED (run 02, T2): the v1 draft called this "same claim, two
+vocabularies: identity = content address of key material." The refuter
+narrowed it, correctly: only the REGISTRY content-addresses key
+material. The harness content-addresses DOCUMENTS (key material and
+edges are excluded from the preimage), and its did:key signer is an
+invertible multicodec ENCODING of the key, not a hash - so key rotation
+changes registry identity and leaves harness holon identity untouched.
+What genuinely converges, one level down: both trees adopt the same
+content-addressing LABEL convention - "sha256:" + hex over a canonical
+serialization, never trusted, always re-derived, each with a paired
+verify-by-recompute function - and the registry's anchor is one
+instantiation of that shared convention.
 
 ### 2.2 Delegation is a typed edge
 
@@ -72,20 +85,28 @@ the edge itself a typed, checkable record.
 
 ### 2.3 Re-derive, never trust
 
-kappa-registry [VERIFIED]: the store trait "does not compute digests";
-the caller provides the kappa, and digest computation is the caller's
-responsibility (CLAUDE.md, store trait contract). More strikingly,
-`AsserterAnchor` has a closed constructor: the ONLY way to obtain one is
-through `asserter_from_signature()`, which verifies the signature first
-(anchor.rs:53-109). "Who asserted this" is unforgeable at the type level.
+kappa-registry - REVISED (run 02, T3): the v1 draft cited the store
+contract "does not compute digests; the caller provides the kappa"
+from upstream's CLAUDE.md. That prose is STALE at 2af8656: the store
+trait now verifies and computes digests IN-STORE (`ingest_verified`
+re-derives every caller-claimed digest before accepting;
+store/mod.rs:117-139), which makes the registry STRONGER at the
+admission boundary than the v1 draft claimed - just not at the locus
+the draft cited. `AsserterAnchor` still has its closed constructor:
+the only way to obtain one is `asserter_from_signature()`
+(anchor.rs:53-109) [VERIFIED].
 
 agentprivacy harness [VERIFIED]: "a kappa-label is never trusted, only
 re-derived" (HOLONS.md, Law L5); the mesh auditor re-derives every kappa
 and re-hashes every content edge on every run (tools/holon_audit.mjs).
 
-Same law. kappa-registry encodes it in the type system; the harness
-encodes it in a deterministic auditor. Both refuse to let a claimed
-address or claimed asserter stand without re-derivation.
+The honest scope of "same law" (run 02): both systems refuse a claimed
+digest WITHOUT recomputation at the point of claim ADMISSION - that
+much is mechanism-level and enforced on both sides. The equivalence
+stops there: after admission the registry trusts stored state (the
+re-derive-on-read primitive has no callers; anchors persist as plain
+strings), while the auditor re-verifies everything on every run. An
+admission-gate law shared; a lifecycle law not.
 
 ## 3. Where they diverge: enforcement posture
 
@@ -119,7 +140,9 @@ Consequences, stated plainly:
   self-contained proof of who authorized it. In exchange, the registry
   can answer queries, enforce narrowing arithmetically at write time, and
   revoke (POST /identity/revoke exists,
-  kappa-module-identity/src/lib.rs:7).
+  kappa-module-identity/src/lib.rs:7; run-02 caveat: at 2af8656 that
+  handler verifies no signature - the revocation set is writable by any
+  caller, a seam note 05 develops).
 - The harness's edges are portable and offline-verifiable, and the
   amnesia protocol (keys are ephemeral; the signature outlives the key)
   removes long-lived key custody. In exchange, there is no revocation
@@ -183,9 +206,9 @@ and may already be the answer.
   lineage, not convergence: the agentprivacy kappa convention descends
   from UOR-ADDR canon, and the collaboration with UOR research
   predates this note. "Independently converged" is asserted ONLY of
-  the mechanism layer (delegation-as-signed-edge, the bilateral mint,
-  the closed-constructor discipline), and only as far as the record
-  shows: no cross-reference in either tree
+  the mechanism layer (delegation-as-signed-edge, the double-entry
+  recording shape, the closed-constructor discipline), and only as far
+  as the record shows: no cross-reference in either tree
   (not_found_in(kappa-registry@2af8656): agentprivacy/uor-addr
   references; not_found_in(dual-agent-harness): kappa-registry
   references). [OPEN]

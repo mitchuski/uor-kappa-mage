@@ -15,6 +15,18 @@ inline; the per-section refinements, new overlaps, and sharpened
 directions live in the run report, which is the authoritative
 deepening of this file until they are folded into notes.
 
+**Run 02 refuter fleet (2026-08-18).** The lane's ten convergence
+theses then faced a hostile fleet (fleet/runs/RUN_02_REPORT.md):
+0 SURVIVES / 6 NARROWED / 4 COVERED, verdicts assigned by the First
+Person. The headline defeat: `assert_double_entry` is NOT the VRC
+bilateral mint - it verifies no signatures, constrains no reciprocity,
+advances one namespace's epoch, and has no production caller; the
+bilateral mint exists on neither side, and the gap is the contribution
+surface. The notes carry the corrections in their v2 drafts
+(win-prominence, GR-6); this file's worst lines are corrected inline
+below, and where a section leans on the old mint claim, the note's v2
+supersedes it.
+
 ## 0. The root: one substrate, checked law
 
 This collaboration with the UOR Foundation did not start with
@@ -76,10 +88,14 @@ mesh" - deterministic checks stay auditors, adversarial claims get a
 harness.
 
 **What it gains.** The VRC trust graph is spec-only ("nothing mints
-edges today"). kappa-registry's `assert_double_entry` (F4) is the
-missing minting registry: bilateral, atomic, epoch-witnessed. And the
+edges today"). Run-02 correction: kappa-registry does not ship the
+missing mint either - `assert_double_entry` (F4, corrected) is the
+storage SHAPE of a double-entry record with no consent gate (no
+signature verification, no reciprocity constraint, no production
+caller). What the harness gains is precisely a well-defined join to
+build: a gated caller over that shape (note 02 v2 section 3). And the
 VRC has no scope model; `DelegationScope` (F5) is a ready-made design
-for VRC scope narrowing.
+for VRC scope narrowing - that gain stands.
 
 **Fold candidate.** Note 01 upstream; a cross-canonicalization bridge
 (one record, dCBOR kappa + JCS/JSON kappa, both re-derivable) as a
@@ -113,7 +129,10 @@ themselves claims worth registering, and the interop discipline (impl2
 both ways). Run 01 also found the gate already MINTS bilateral
 credentials: a W3C VC 2.0 VRC with exactly two proofs, two distinct
 parties, issued only at VALIDATED after human approval - a running
-bilateral producer one re-expression away from assert_double_entry.
+bilateral producer one re-expression away from the double-entry
+recording shape (run 02: the re-expression must include the consent
+gate the registry function lacks - the gate's own two-proof discipline
+is the stronger side of that pairing).
 
 **What it gains.** A registry expression: an admission verdict becomes
 an `IdentityAssertion` (facet = the gate, value = the verdict record,
@@ -141,7 +160,8 @@ the edge-admissibility POLICY layer the registry's mint mechanics lack.
 
 **What it gains.** Each acceptance entry expressed as a double-entry
 assertion pair (TF asserts acceptance about the runner; runner asserts
-terms-acceptance about the TF), minted atomically. The JSON records
+terms-acceptance about the TF), recorded behind the gated caller of
+note 02 v2 (run 02: the shipped function records without gating). The JSON records
 (x10-submission/v0) are the machine face that canonicalizes into
 assertion value bytes; the built site stays the human-readable face;
 kappa-registry becomes the verifiable substrate under both. True first
@@ -251,7 +271,7 @@ commitment, not a citation of convenience.
 
 | DTG cred spec | kappa-registry primitive |
 |---|---|
-| VRC (bilateral relationship) | assert_double_entry - the atomic bilateral mint (F4) |
+| VRC (bilateral relationship) | assert_double_entry - the double-entry recording shape; gate unbuilt (F4, run-02-corrected; note 06 section 2.1) |
 | VWC (witness attestation, taskContext) | assertion basis "peer-verified" / "threshold-attested" (F3) |
 | VMC (membership) | assertion facet + AKD absence proof for standing (F3, F8) |
 | VIC (invitation) | consent-first admission edge (T4: invitation, not attack) |
@@ -303,7 +323,8 @@ surface, not just an internal asset.
 **The composed picture.** The full stack, one line each:
 
 - the harness verifies the work that earns a credential;
-- kappa-registry mints and holds the credential (bilateral, atomic);
+- kappa-registry records and holds the credential (the bilateral gate
+  above its double-entry shape is the join still to build - run 02);
 - the auditor re-derives everything, forever;
 - the trust graph is the accumulated, queryable residue;
 - every door on the path is a person's.

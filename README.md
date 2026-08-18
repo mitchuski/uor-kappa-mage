@@ -45,7 +45,7 @@ lands on what the maintainers decide is important.
 ## Contents
 
 - `PATHWAY.md` - START HERE if you are an agent: boot order, findings
-  index F1-F10, the upstream contract, the fold plan, the doors, the
+  index F1-F17, the upstream contract, the fold plan, the doors, the
   next-actions ladder.
 - `CONNECTIONS.md` - nine mappings from the agentprivacy / trust-graph
   stack (VRC, KY-A, DTG acceptance flow, Trust Tasks, hearthold,
@@ -82,6 +82,9 @@ lands on what the maintainers decide is important.
   convention stated (and the proof_bytes gap), the shipped Revocation
   primitive, and the Trust Tasks AnchorRef interface the registry fits
   without spec changes.
+- `notes/dtg-cred-spec-mapping-note.md` - note 06: the DTG credential
+  types on registry primitives, type by type, with the corrections the
+  candidate table needed and the gaps stated in place.
 
 ## The note series (convergence and overlap, planned)
 
@@ -95,12 +98,16 @@ lands on what the maintainers decide is important.
 - 05 admission gating - DRAFTED: assertion basis ladder + absence proofs
   vs KY-A gates and acceptance-flow registries (human door outside the
   registry)
-- 06 the DTG cred spec mapping: the ToIP DTGWG credential types (VMC /
-  VIC / VPC / VEC / VWC / VRC + r-card) expressed on kappa-registry
-  primitives - the vocabulary layer for the pilot, and the three-way
-  reconciliation of the VRC (spec's bare relationship attestation,
-  agentprivacy's promise bundle, registry's double-entry mint). See
-  CONNECTIONS.md section 11.
+- 06 the DTG cred spec mapping - DRAFTED: the ToIP DTGWG credential
+  types (VMC / VIC / VPC / VEC / VWC / VRC + r-card) expressed on
+  kappa-registry primitives type by type - the vocabulary layer for the
+  pilot, the three-way VRC reconciliation (spec's bare relationship
+  attestation, agentprivacy's promise bundle, registry's double-entry
+  mint), the missing-row fix (typed Revocation = the spec's deferred
+  layer), and - post run 02 - the three named gaps (VIC re-anchored to
+  scoped grants; the task-context carrier, base-structure-wide; and
+  the spec's ZK presentation layer, which meets the TF's own deferred
+  deliverable).
 
 ## Upstream house rules (from kappa-registry AGENTS.md / CLAUDE.md)
 

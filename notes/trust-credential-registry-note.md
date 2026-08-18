@@ -1,9 +1,14 @@
 # kappa-registry as a registry for verifiable trust community credentials
 
-Status: draft v1, 2026-08-17. Companion to two-kappas-delegation-note.md
+Status: draft v2, 2026-08-18. Companion to two-kappas-delegation-note.md
 (note 01, identity and delegation convergence). Source-verified against
 UOR-Foundation/kappa-registry at 2af8656. Tiers as in note 01: VERIFIED /
 REPORTED / OPEN. Design assessment only; no pilot has been run [OPEN].
+v2: the refuter fleet (fleet/runs/RUN_02_REPORT.md) attacked this note's
+core thesis and DEFEATED it as originally stated; section 3 is rewritten
+to the verified shape, filed at the same prominence as the original
+claim. The correction strengthens the contribution case rather than
+ending it: what remains is a precisely-located gap on both sides.
 
 ## 1. The question
 
@@ -38,6 +43,11 @@ Three properties matter for community use:
    tier ladders (e.g. a PROVEN..MYTH pathway, or the KY-A gate's closed
    verdict lexicon VALIDATED / MIRAGE / BLOCKED) where the tier travels
    WITH the claim instead of being context a verifier must reconstruct.
+   Run-02 caveat [VERIFIED]: at 2af8656 basis is unvalidated free text -
+   the assert handler defaults it to "self-asserted" and no code path
+   checks the string or binds "threshold-attested" to the FROST
+   machinery; the ladder is a documented convention, not an enforced
+   tier.
 2. **threshold-attested is backed by real cryptography.** FROST threshold
    signatures ship in kappa-core (crypto/frost.rs; frost-ed25519 /
    frost-p256 / frost-secp256k1 in the dependency set) [VERIFIED
@@ -57,36 +67,70 @@ credential continuity), bindings (external identifier to anchor - the
 seam where did:key / did:cid identities attach), handles (human-readable
 names), and absence proofs backed by an append-only directory (AKD) -
 prove that NO revocation or NO assertion exists for a subject, which
-admission gates need ("show me the absence of a strike").
+admission gates need ("show me the absence of a strike"). Run-02
+caveats on this lifecycle, each verified at 2af8656 and each a
+contribution seam: the revoke and succession handlers perform no
+signature verification (the assert path does - asserter_from_signature,
+lib.rs:161-167 - so the asymmetry is visible in one file); revocations
+are never published to the AKD (the only akd.publish site covers
+assertion publishes), so AKD absence cannot attest non-revocation as
+shipped; and the absence endpoint's negative branch returns a string
+literal rather than proof bytes (note 05).
 
 Disambiguation to avoid a false lead: the `credentials.rs` module in
 kappa-store-redb is S3 SigV4 API access keys (operational auth), not
 trust credentials [VERIFIED]. The trust-credential lane is
 assertions + edges.
 
-## 3. The bilateral mint: the strongest single overlap
+## 3. The double-entry primitive: the shape without the gate
+
+REVISED in v2. The original section titled this "the bilateral mint:
+the strongest single overlap" and claimed the double-entry pair was the
+dual-signed edge, minted atomically. The refuter fleet defeated that
+reading on source (RUN_02_REPORT.md, T1, judge-verified), and the
+corrections are filed here at the same prominence the claim had.
 
 The agentprivacy VRC edge rule states: *a validated round proposes an
-edge; only the counterparty's signature mints it* - trust-graph edges are
-bilateral, dual-signed, and an unsigned edge is a candidate, not a fact.
-The trust graph over sovereignty vertices is specified with exactly this
-edge type, and, honestly filed: nothing mints those edges today
-(spec-only on the agentprivacy side).
+edge; only the counterparty's signature mints it* - trust-graph edges
+are bilateral, dual-signed, and an unsigned edge is a candidate, not a
+fact. That rule is spec-only on the agentprivacy side (nothing mints
+those edges today), and - the correction - it is NOT implemented by
+`assert_double_entry` either.
 
-[VERIFIED] kappa-registry ships the bilateral mint, atomically:
-`assert_double_entry` (assertion.rs:75-134+) stores TWO assertions -
-"A asserts X about B" and "B asserts Y about A" - as kappa-addressed
-blobs, tags each under its asserter's namespace, writes an Assertion
-edge in each direction, and captures both mutations under ONE epoch
-advance. The double-entry pair is the dual-signed edge, and the single
-epoch advance makes the bilateral-ness atomic: there is no epoch in
-which one side's assertion exists without the other's.
+[VERIFIED] What `assert_double_entry` (assertion.rs:82-151) actually
+does: canonicalizes two caller-supplied assertions, stores both blobs,
+tags each under its asserter's namespace, writes one Assertion edge per
+assertion, and calls epoch_advance once. And, each verified at 2af8656:
 
-This is the convergence that motivates the whole lane: one side has the
-ceremony design and the credential semantics (bilateral witness,
-consent-first admission, human-held doors); the other has the minting
-registry, the atomicity, and the audit substrate. Neither has to bend to
-meet the other.
+- it verifies NEITHER signature - its own unit test mints with
+  `signature: vec![]` on both assertions (assertion.rs:227, 237);
+- nothing constrains the pair to be reciprocal: no check relates
+  assertion_b.asserter to assertion_a.subject, and the unit test pairs
+  two asserters about a shared THIRD subject, not A-about-B/B-about-A;
+- the two edges are two unilateral records in two namespaces, not one
+  dual-signed object;
+- the single epoch advance lands only in the FIRST asserter's namespace
+  chain (epoch_advance(&ns_a), assertion.rs:130-148); the second
+  asserter's chain never records the event;
+- the store calls are six sequential fallible operations with no
+  transaction wrapper, so the atomicity is not shipped either; and
+- the function has no production caller
+  (not_found_in(kappa-registry@2af8656, crates/): any caller outside
+  its own test) - the registry's live path is single, self-signed
+  assertion publication.
+
+What the registry ships, precisely, is the STORAGE SHAPE of a
+double-entry record. The consent gate - signature-verified,
+reciprocity-constrained, minted only by both parties - exists on
+NEITHER side as shipped code: the agentprivacy side has the rule
+without a mint; the registry has a recording primitive without the
+gate. The convergence this lane originally claimed reduces to a
+precisely-located complementary gap, and that gap is the contribution
+surface: a gated caller above `assert_double_entry` (verify both
+signatures, enforce reciprocity, advance both namespaces or wrap the
+sequence in the store's transactional path) is small, well-defined
+work that would give both communities the object each one specified
+and neither built.
 
 ## 4. Trust graph formation: the machinery is live
 
@@ -159,8 +203,10 @@ already exists as practice - e.g. an acceptance-registry entry (a
 human-admitted, gate-checked acceptance with a machine-verifiable trail)
 expressed as an IdentityAssertion pair: the community asserts admission
 about the member (basis: peer-verified or threshold-attested), the
-member asserts acceptance-of-terms about the community, minted via
-assert_double_entry so the bilateral ceremony is atomic. Then answer
+member asserts acceptance-of-terms about the community, recorded via
+assert_double_entry BEHIND a gated caller the pilot must build (v2:
+verify both signatures, enforce reciprocity, cover both namespaces -
+the gate the run-02 refutation showed is shipped nowhere). Then answer
 with queries: membership (resolve), standing (absence of revocation),
 graph (EdgeQuery both directions). Success criterion: every credential
 re-derives and the human door (admission decision) stays outside the
@@ -168,13 +214,17 @@ registry, which only records what was decided.
 
 ## 7. Summary
 
-kappa-registry is not merely compatible with verifiable trust community
-credentials; its identity layer appears to have been built by walking
-the same path from the other end. The credential anatomy (signed,
-faceted, expiring assertions with an attestation-strength basis), the
-bilateral atomic mint (assert_double_entry), the graph machinery
-(typed anchor edges with scoped delegation and queries), and the audit
-substrate (signed roots, inclusion and absence proofs) cover the
-requirements this note set out with. The open questions are seams, not
-walls: claim-schema enforcement per facet, self-certifying edge export,
-and DID round-tripping.
+kappa-registry's identity layer carries much of the anatomy verifiable
+trust community credentials need: signed, faceted, expiring assertions
+with an attestation-strength basis convention, a double-entry recording
+primitive, graph machinery (typed anchor edges with scoped delegation
+and queries), and transparency primitives (epoch roots, Merkle proofs,
+an AKD). The v2 read is more precise than the v1 read and, for a
+contribution lane, more useful: the bilateral MINT the credential story
+needs - signature-gated, reciprocity-constrained - is shipped on
+neither side; the lifecycle paths (revoke, succession) do not yet
+verify signatures; and the proof surfaces (persisted root signatures,
+inclusion paths, absence proof bytes) stop one step short of the wire.
+Every one of those is a seam, not a wall - small, precisely-located
+work this lane can prepare, which is a better opening offer than the
+overlap the v1 draft thought it had found.

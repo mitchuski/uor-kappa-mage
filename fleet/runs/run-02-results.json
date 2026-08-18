@@ -1,0 +1,562 @@
+{
+ "run": "run-02",
+ "date": "2026-08-18",
+ "seats_completed": 10,
+ "refuters": [
+  {
+   "thesis_id": "T1",
+   "verdict_candidate": "REFUTED",
+   "attack_summary": "I read both mechanisms at file level and attacked the claimed identity on four fronts: mint condition, object shape, epoch semantics, and operative status. The VRC rule's entire content is that the counterparty's verified signature is the mint gate (\"Mint an edge without both signatures\" is forbidden, FLEET.md:297; verifyEdge mints iff a signature verifies, vrc.mjs:99-106), whereas assert_double_entry never verifies any signature \u2014 its own test mints a pair with signature: vec![] \u2014 and its mint gate is content-hash equality (ingest_verified). Further, the pair is two independent unilateral Edge records in two namespaces with no reciprocity constraint (the unit test pairs two asserters about a shared third subject, not A-about-B / B-about-A), and the \"single epoch advance\" lands only in asserter-A's namespace-scoped chain, signed by one node signer_anchor \u2014 so the epoch makes the event unilateral and third-party-recorded, the opposite of structural bilaterality. Finally, assert_double_entry has zero production callers; the registry's live path is single self-signed assertion publication, which is exactly the self-certification the VRC rule exists to exclude.",
+   "counterevidence": [
+    {
+     "claim": "assert_double_entry never verifies either assertion's signature; its mint gate is content-address (hash) equality, not consent. The function stores whatever pair the caller hands it, and its own test succeeds with empty signatures on both assertions.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:82-151 (no verify call anywhere in the body), :227 and :237 (signature: vec![]), :240 (unwrap succeeds); ingest_verified = hash check only, crates/kappa-core/src/store/mod.rs:117-126"
+    },
+    {
+     "claim": "Under the VRC edge rule, signature verification IS the mint: an edge without a valid signature is a proposal/mirage, and canon forbids minting an edge without both signatures. So the two mechanisms have categorically different mint conditions (storage-integrity vs cryptographic consent).",
+     "evidence": "dual-agent-harness tools/vrc.mjs:96-106 (minted === valid signature); universe/universe.json:105-108,113 (the_edge_rule, VRC = 'bilateral, dual-signed attestation'); universe/FLEET.md:52-57 and :297 ('Mint an edge without both signatures' is on the never-do list)"
+    },
+    {
+     "claim": "The double-entry pair has no counterparty/reciprocity constraint: nothing requires assertion_b.asserter == assertion_a.subject or vice versa. The function's own unit test pairs two asserters making claims about a shared THIRD subject \u2014 not a bilateral A-B relationship at all. Any single caller holding two arbitrary unilateral claims can mint the pair; the counterparty's consent is never established.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:94-95 (namespaces derived independently from each asserter, unconstrained), :219-241 (test: asserter-a->subject-shared, asserter-b->subject-shared)"
+    },
+    {
+     "claim": "The pair is not 'the dual-signed edge': assert_double_entry writes TWO separate unilateral Edge records into two separate namespaces, each carrying only its own asserter and its own value_kappa. There is no single bilateral edge object bearing two signatures, which is what the VRC is defined to be.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:106-127 (two edge_put calls, EdgeRelation::Assertion each); contrast dual-agent-harness universe/universe.json:108 (VRC = one bilateral dual-signed attestation = THE edge)"
+    },
+    {
+     "claim": "The 'single epoch advance' does not make bilaterality structural \u2014 it makes the record unilateral: epoch_advance is namespace-scoped and is called only on ns_a, so asserter-B's epoch chain never records the event, and the EpochRoot is signed by a single signer_anchor (the store node), i.e., a third party, not either principal. In double-entry bookkeeping terms, the ledger posts to only one book.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:130-148 (epoch_advance(&ns_a, ...) only); crates/kappa-core/src/store/mod.rs:243 (epoch_advance takes ns); crates/kappa-core/src/epoch.rs:31,42-44 (one signer_anchor, one signature)"
+    },
+    {
+     "claim": "Atomicity is not even provided, and where it would be, it is a storage property, not a consent property: the function issues six sequential fallible store calls (?-propagated) before the epoch advance over a &dyn KappaStore with no transaction wrapper, so a mid-sequence failure leaves blobs/tags/one edge committed with no epoch. The atomic pattern in this codebase belongs to the HTTP handler's single spawn_blocking redb commit, which assert_double_entry does not use.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:98-127 (sequential ? calls); crates/kappa-module-identity/src/lib.rs:189-192 (the atomicity comment belongs to the single-assertion handler path, not to assert_double_entry)"
+    },
+    {
+     "claim": "assert_double_entry is not the registry's operative rule: it has zero callers outside its own test module. The registry's live assertion path publishes SINGLE assertions verified against the asserter's OWN signature (self-certification) with one epoch per single assertion \u2014 precisely the self-certifying trust the VRC rule exists to forbid ('a trust that certifies itself is the one you cannot trust', FLEET.md:64).",
+     "evidence": "kappa-registry-main@2af8656: grep 'assert_double_entry' hits only crates/kappa-core/src/identity/assertion.rs:82,240; live path crates/kappa-module-identity/src/lib.rs:117-271, self-signature verification at :161-167"
+    },
+    {
+     "claim": "Even the reference rule is not what the thesis needs it to be: the implemented vrc.mjs verifyEdge mints on ANY valid did:key signature without binding the signer to the counterparty, and the trust-graph edge rule itself is declared 'SPEC. No implemented system mints trust-graph edges today.' So there is no implemented counterparty-binding mint on either side for the two mechanisms to be 'the same' at.",
+     "evidence": "dual-agent-harness tools/vrc.mjs:99-106 (no check that edge.by is the counterparty); universe/universe.json:113 (status SPEC); universe/FLEET.md:74, :256-264 (co-signature reachable only via co-present rite or key custody, undecided)"
+    }
+   ],
+   "narrowed_form": "",
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, crates/**): any production caller of assert_double_entry \u2014 the only references are its definition (assertion.rs:82) and its own #[cfg(test)] test (assertion.rs:240); no HTTP handler, endpoint, or module invokes it",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-core/src/identity/assertion.rs): any signature verification call, any constraint relating assertion_a.subject to assertion_b.asserter (or vice versa), and any epoch_advance on assertion_b's namespace",
+    "not_found_in(kappa-registry-main@2af8656, crates/**): any bilateral/countersign/counterparty/reciprocal/mutual concept in code or types \u2014 the sole grep hit is the unrelated doc word 'counterpart' in kappa-core/src/verified.rs:22 describing a streaming API",
+    "not_found_in(dual-agent-harness tree, tools/vrc.mjs): any check that the signing did:key (edge.by) is the counterparty of the edge \u2014 verifyEdge mints on any valid signature from any key",
+    "not_found_in(dual-agent-harness tree, universe/universe.json + universe/FLEET.md): any implemented dual-signature mint \u2014 the_edge_rule status is explicitly 'SPEC. No implemented system mints trust-graph edges today' (universe.json:113)"
+   ]
+  },
+  {
+   "thesis_id": "T2",
+   "verdict_candidate": "NARROWED",
+   "attack_summary": "I read both mechanisms at file level and showed they place the hash on opposite objects: the registry derives identity FROM key material (one-way sha256 over dCBOR{algorithm, public_key}; identity changes with the key; anchor cannot verify alone), while the harness derives identity from document content with key material and relations explicitly EXCLUDED from the preimage, carrying the key as an invertible non-hashed did:key encoding that is ephemeral by design \u2014 yielding opposite key-rotation behavior and inverted verification topology. The registry's own resolvers.rs composes did:key (encoding) into anchor (hash) as two distinct layers, contradicting 'same design claim at the mechanism level'. What survives is a narrower convergence: the shared re-derived 'sha256:'+hex label convention with verify-by-recompute, plus confirmed textual absence of cross-reference in the examined scope.",
+   "counterevidence": [
+    {
+     "claim": "The harness never content-addresses key material: did:key is an invertible multicodec-0xed01 + base58btc encoding of the raw public key, recoverable via publicKeyOf \u2014 not a digest. The registry anchor is a one-way sha256 over dCBOR({0: algorithm, 1: public_key}). 'Identity is the content address of key material' describes only the registry mechanism.",
+     "evidence": "C:/Users/mitch/dual-agent-harness/tools/vrc.mjs:56-81 vs C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/crypto/anchor.rs:14-28 and crates/kappa-core/src/kappa/compute.rs:149-152 at 2af8656"
+    },
+    {
+     "claim": "Key material is explicitly excluded from harness identity: the edges field (which carries by: did:key) is deleted from the kappa preimage ('relations are not identity'), and keys are ephemeral by design. In the registry, identity IS the key hash and different keys produce different anchors. Key rotation changes registry identity but leaves harness holon identity untouched \u2014 same event, opposite mechanism behavior.",
+     "evidence": "C:/Users/mitch/dual-agent-harness/tools/kappa.mjs:38-47, HOLONS.md:64-76, tools/vrc.mjs:16-18,93 vs C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/crypto/anchor.rs:1-4,130-134 at 2af8656"
+    },
+    {
+     "claim": "The two constructs address different object kinds with inverted verification topology: the registry AsserterAnchor is only obtainable through signature verification that requires the public key supplied out of band (the anchor is non-invertible); the harness edge verification recovers the public key from the did:key string alone (self-certifying), and the did:cid kappa addresses documents/holons (artefacts, feeds), not keys.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/crypto/anchor.rs:53-58,97-109 at 2af8656 vs C:/Users/mitch/dual-agent-harness/tools/vrc.mjs:74-81,99-105 and HOLONS.md:27-32,82-85"
+    },
+    {
+     "claim": "Canonicalization is materially different: dCBOR with permanent integer CBOR keys 0/1 vs canonical JSON with recursively sorted string keys over utf-8, plus a self-address-exclusion rule (kappa field removed from its own preimage) that has no counterpart in AnchorInput. The same key material yields different addresses in the two systems, so the 'same claim' is not mechanism-portable.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/crypto/anchor.rs:11-19 and kappa/compute.rs:144-152 at 2af8656 vs C:/Users/mitch/dual-agent-harness/tools/kappa.mjs:23-28,42-47"
+    },
+    {
+     "claim": "The registry's own tree treats the two mechanisms as distinct composed layers: resolvers.rs decodes did:key as an invertible external identifier and then hashes the decoded key into an anchor \u2014 the upstream architecture itself distinguishes key-encoding from key-hashing, contradicting the claim that they are 'the same design claim at the mechanism level'.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-server/src/resolvers.rs:69-74,103-113 at 2af8656"
+    },
+    {
+     "claim": "The no-cross-reference sub-claim is checkable only as textual absence (which holds in scope); 'arrived at without cross-reference' is a genealogical claim the trees cannot establish, and the shared idiosyncratic kappa naming plus the harness's explicit attribution of its kappa law to a prior in-house convention (City Key / sigil Law L5) is equally consistent with common lineage as with independent convergence.",
+     "evidence": "C:/Users/mitch/dual-agent-harness/tools/kappa.mjs:6 and HOLONS.md:22-24; lineage marker not_found_in(kappa-registry-main@2af8656, case-sensitive UOR repo-wide)"
+    },
+    {
+     "claim": "What genuinely converges is one level down from the thesis: both trees implement the label convention 'sha256:' + hex(sha256(canonical serialization)), never trusted, only re-derived, each with a paired verify-by-recompute function \u2014 a shared content-addressing-label convention, not a shared identity-anchor mechanism.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/kappa/compute.rs:17-27,130-134 at 2af8656 and C:/Users/mitch/dual-agent-harness/tools/kappa.mjs:42-55"
+    }
+   ],
+   "narrowed_form": "What holds is only this: both trees adopt, without textual cross-reference in the examined scope, the same content-addressing LABEL convention \u2014 an identifier of the form \"sha256:\" + hex(sha256(canonical serialization)), never trusted and only re-derived, with a paired verify-by-recompute function \u2014 and the registry's identity anchor is one instantiation of that convention. The thesis's specific identity equation is defeated: the registry anchor (identity derived from key material, rotates with the key, non-invertible, key supplied out of band to verify) and the harness claim (identity = kappa of document content with key material and relations excluded from the preimage; did:key signer = invertible non-hash encoding, ephemeral by design, self-certifying) are different mechanisms built on the shared label convention, differing in preimage semantics (key vs document), canonicalization (dCBOR integer keys vs canonical JSON string keys), invertibility, and key-rotation behavior.",
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, repo-wide case-insensitive grep 'holon|did:cid|agentprivacy|soulb|dual-agent'): sole file hit crates/kappa-server/src/resolvers.rs matches only the W3C-standard token did:key, not any harness reference",
+    "not_found_in(kappa-registry-main@2af8656, repo-wide case-insensitive grep 'did:cid|didcid|did_cid'): no matches",
+    "not_found_in(dual-agent-harness scope {HOLONS.md, tools/kappa.mjs, tools/vrc.mjs}, grep 'anchor|kappa-registry|dcbor|dCBOR|usrbinkat|registry'): no matches \u2014 no reference to the registry or its anchor design",
+    "not_found_in(dual-agent-harness scope {HOLONS.md, tools/kappa.mjs, tools/vrc.mjs}, any computation of a kappa over key material or an {algorithm, public_key} structure): the only key-derived identifier is the invertible did:key encoding in tools/vrc.mjs:69-71",
+    "not_found_in(kappa-registry-main@2af8656, case-sensitive word 'UOR' repo-wide): case-insensitive 'uor' hits are 'quorum' substrings (e.g. README.md:1082), so no UOR lineage marker is present in the registry tree to confirm or refute shared ancestry"
+   ]
+  },
+  {
+   "thesis_id": "T3",
+   "verdict_candidate": "REFUTED",
+   "attack_summary": "I attacked the thesis's two registry-side mechanism claims and its \"every run\" equivalence claim against the code at kappa-registry-main@2af8656 (verified via git log -1). The clause \"the store computes no digests, callers do\" is contradicted by the store trait itself: ingest_verified/ingest_compute verify and compute digests INSIDE the store (including mandatory-axis sha256 on every ingest), and all handlers call them \u2014 the CLAUDE.md contract text the thesis quotes is stale documentation. The equivalence claim then collapses on trust lifecycle: the registry verifies once at ingress and trusts stored/served state forever (blob_get_verified, the only re-derive-on-read primitive, has zero callers; GET serves via unverified blob_open/blob_get_range; the AsserterAnchor type is flattened to an untyped String immediately after construction and persisted state is never re-verified), while the auditor re-derives everything on every run \u2014 and the registry's Edge type carries no signature field at all, so \"every edge signature re-checked\" has no registry counterpart whatsoever. What survives is a shared admission-gate principle (verify before accepting a claim), which is exactly the \"analogy\" the thesis explicitly disavows.",
+   "counterevidence": [
+    {
+     "claim": "The store DOES compute and verify digests at commit 2af8656 \u2014 the thesis's clause 'the store computes no digests, callers do' describes a superseded contract. The trait doc states 'ingest_verified: client provides a claimed digest, store verifies; ingest_compute: store computes the digest', both defaults construct VerifiedContent inside the store, and the store additionally computes every mandatory axis (sha256 always) on every ingest.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/store/mod.rs:88-97 (trait doc), :117-139 (ingest_verified calls VerifiedContent::verify in-store), :143-164 (ingest_compute), :101-106 (mandatory_axes)"
+    },
+    {
+     "claim": "Handlers no longer pass caller-computed digests to a dumb blob_put; they call the store's own verifying ingest \u2014 so the enforcement mechanism the thesis names (caller-side digest computation with a digest-blind store) does not exist in the handler path.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-module-oci/src/blob.rs:166 (s.ingest_verified), crates/kappa-module-oci/src/manifests.rs:166, crates/kappa-module-identity/src/lib.rs:203, crates/kappa-server/src/main.rs:1781"
+    },
+    {
+     "claim": "The registry verifies once at ingress and TRUSTS stored/served state thereafter \u2014 the opposite of L5's 'never trusted, only re-derived'. The only re-derive-on-read primitive, blob_get_verified, is dead code with zero callers; the OCI GET/HEAD path serves bytes via unverified blob_open/blob_size/blob_get_range, so post-ingest disk corruption is served under its stale kappa with no re-derivation.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/store/mod.rs:381-394 (blob_get_verified defined) vs crates/kappa-module-oci/src/blob.rs:246,265,301 (GET path uses blob_size/blob_get_range/blob_open); no caller of blob_get_verified anywhere (see absences)"
+    },
+    {
+     "claim": "'Every edge signature re-checked on every run' has no registry-side twin: the registry's persisted Edge type has NO signature field (source/target/relation/asserter/value_kappa/metadata, asserter a bare String), and the distribution edge handler stamps asserter from the server's own registry_anchor without verifying any client signature \u2014 versus the harness VRC edge whose ed25519 signature over (source \u03ba, target \u03ba, relation) is re-verified on every audit run.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/types.rs:381-394; crates/kappa-module-distribution/src/edge.rs:137,144; contrast dual-agent-harness tools/vrc.mjs:99-106 and tools/holon_audit.mjs:84-90"
+    },
+    {
+     "claim": "The AsserterAnchor type guarantee is a verify-once memo that dies at the string boundary, not a re-derivation law: the handler immediately flattens the anchor to an untyped String (assertion.asserter = asserter_anchor.as_str().to_string()) which is persisted and later read back with no re-verification; persisted records (NamespaceRecord.owner, AliasEvent.actor) are plain Strings; and the identical anchor string is publicly obtainable WITHOUT any signature via anchor_from_key_str, which the identity module itself uses.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-module-identity/src/lib.rs:169 (flatten), :678 (anchor_from_key_str unverified path); crates/kappa-core/src/crypto/anchor.rs:112-114 (public unverified constructor of the same string), :58 (from_verified is pub(crate) \u2014 any kappa-core code can mint without verification); crates/kappa-core/src/store/mod.rs:63,81 (owner/actor as String)"
+    },
+    {
+     "claim": "Category error confirmed at the trust-lifecycle level: the compile-time constraint verifies at construction and then the token (type, then string) is trusted for the object's whole life, while L5 states 'a \u03ba-label is never trusted, only re-derived' and the auditor re-executes verification on every invocation \u2014 different failure modes (silent in-crate or string-boundary bypass, undetected post-ingest corruption vs per-run exhaustive detection) and different trust boundaries (crate boundary vs filesystem-at-audit-time).",
+     "evidence": "dual-agent-harness HOLONS.md:23-25 (L5: never trusted, only re-derived), tools/holon_audit.mjs:65-76 (per-run re-derivation and re-hash); kappa-registry-main@2af8656 crates/kappa-core/src/crypto/anchor.rs:53-58 (one-shot closed constructor)"
+    },
+    {
+     "claim": "The auditor's own 'every' is also narrower than the thesis states, weakening even the auditor half: unsigned edges pass the audit unverified (counted 'proposed', exit 0), missing mesh targets are advisory warnings not failures, external targets are exempt, and the walker only finds files named artefact.json or *.holon.json to depth 8 \u2014 so 'every kappa re-derived' means every kappa the shape-and-depth-limited walker finds.",
+     "evidence": "dual-agent-harness tools/holon_audit.mjs:84-91 (no-sig \u2192 proposed, target-missing \u2192 warning), :111 (warnings printed but run passes), :44 (filename shapes), :50 (walk depth 8), :35-36 (unstamped feeds skipped, not failed)"
+    },
+    {
+     "claim": "The two systems do not even share one \u03ba law, defeating 'mechanism-level equivalence' at the preimage: harness \u03ba = sha256 over canonical JSON (sorted keys, no whitespace, \u03ba field excluded); registry kappa = sha256 over canonical dCBOR with permanent integer CBOR keys \u2014 a holon minted in one does not re-derive in the other.",
+     "evidence": "dual-agent-harness HOLONS.md:18-25 vs kappa-registry-main@2af8656 crates/kappa-core/src/crypto/anchor.rs:11-28 (dCBOR AnchorInput, kappa_from_value) and CLAUDE.md 'dCBOR is the canonical format for everything that participates in content-addressing'"
+    },
+    {
+     "claim": "Steelman acknowledged and bounded: the repo itself declares a closed-constructor pattern kinship \u2014 VerifiedContent's doc says 'This is the same closed-constructor pattern used by AsserterAnchor' \u2014 but that is a registry-INTERNAL pattern equivalence between two Rust types, both of which are verify-at-admission gates; it does not connect to the auditor's re-verify-per-run law, so it supports the analogy reading the thesis rejects, not the equivalence it asserts.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/verified.rs:9-11"
+    }
+   ],
+   "narrowed_form": "",
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, crates/**/*.rs): any caller of blob_get_verified \u2014 sole non-definition mention is a changelog comment at crates/kappa-core/src/version.rs:19; no handler or store path re-derives content on read/serve",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-core/src/types.rs:381-394 + crates/kappa-module-distribution/src/edge.rs): any signature field on the persisted Edge type or any signature verification in the edge PUT handler",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs + crates/kappa-core/src/store/mod.rs): any periodic or read-time re-verification pass that re-checks stored assertion signatures or re-derives stored asserter anchors after ingress (no auditor-equivalent loop exists in the registry)",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-core/src/store/mod.rs trait): any trait method matching the thesis's cited shape blob_put(kappa, content) taking a caller-computed digest without in-store verification \u2014 writes go through ingest_verified/ingest_compute/blob_put_verified, all VerifiedContent-gated (the CLAUDE.md 'Store trait contract' prose describing blob_put(kappa, content) does not match the code at this commit)"
+   ]
+  },
+  {
+   "thesis_id": "T4",
+   "verdict_candidate": "NARROWED",
+   "attack_summary": "Attacked on three fronts: (1) lifecycle \u2014 the registry's asserter identity is definitionally the hash of the signing key (anchor.rs), so the amnesia protocol's key-burn permanently orphans the asserter anchor; revocation and succession are both specified to carry the ORIGINAL asserter's signature after the session (revocation.rs field 4; succession.rs old_signature, module purpose 'key rotation without losing ownership'), making compromise recovery, rotation, and expiry renewal impossible \u2014 the custody conflict is relocated to the lifecycle, not resolved; (2) premise \u2014 assert_double_entry verifies no signatures (its test passes empty sigs) and has no HTTP route at 2af8656, and the shipped revoke/succession handlers also skip verification, so the lifecycle is either unauthenticated or amnesia-broken; (3) ceremony \u2014 'co-present' is prose with no session/channel binding in any signed tuple, no proverb match function exists anywhere in the harness sources, and the only running two-gate ceremony (gatehouse-kya) works precisely because it uses persistent custodial keys, post-session supervisor revocation, and a one-sided committed proverb scored by token coverage rather than independent compression matching. The mint-moment core survived the attack.",
+   "narrowed_form": "Within a single co-present session, both parties can each produce the signed IdentityAssertion that assert_double_entry's spec requires, and the mint operation itself (blob ingest, tags, edges, one epoch advance) makes no later use of either private key \u2014 so the MINT ALONE is compatible with the amnesia protocol. The thesis holds only for that moment. It does not resolve the key-custody conflict for the registry's credential lifecycle: revocation (revocation.rs field 4) and succession (succession.rs field 4, old_signature) require the original asserter key after the session; the asserter anchor is the hash of the burned key (anchor.rs), so no later session can renew an expired assertion, rotate, recover from compromise, or advance the orphaned namespace epoch chain as the same asserter. Additionally, neither co-presence nor the proverb match is machine-checkable or recorded in the minted artifact, so the ceremony's security properties do not transfer to the credential.",
+   "counterevidence": [
+    {
+     "claim": "The asserter's registry identity is definitionally the signing key: the anchor is computed from the verified public key, and the assert handler overwrites any claimed asserter with it. Burning the session key therefore permanently forecloses ever authenticating as that asserter again.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/crypto/anchor.rs:53-60,97-109; crates/kappa-module-identity/src/lib.rs:161-169"
+    },
+    {
+     "claim": "Revocation is specified to carry the asserter's own signature (field 4) with KeyCompromise among its reasons; under the amnesia protocol the original asserter can never sign a revocation after tab close, so the one reason the field exists for (compromise) is exactly the case amnesia makes unrecoverable.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/revocation.rs:4-8,26-38; dual-agent-harness HOLONS.md:64-66"
+    },
+    {
+     "claim": "Succession \u2014 'key rotation without losing ownership' \u2014 requires old_signature from the old anchor approving the handover; with the old key burned before any successor key exists, succession is structurally impossible, so every ephemeral anchor is a dead-end identity whose bindings can never transfer.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/succession.rs:1-6,13-18,29-32"
+    },
+    {
+     "claim": "assert_double_entry itself never verifies either signature \u2014 its own test passes signature: vec![] for both assertions and succeeds \u2014 so the 'requirement for two signed assertions' the thesis leans on is spec-level, not enforced by the mint the thesis says slots in.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:82-151,219-240"
+    },
+    {
+     "claim": "The shipped revoke and succession handlers perform no signature verification at all (hex::decode(...).unwrap_or_default(), no verify call): as implemented, the post-mint lifecycle is unauthenticated (anyone can revoke or succeed any anchor); once tightened to the struct spec it becomes amnesia-broken. Either horn defeats 'slots into the rite without persistent key custody'.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-module-identity/src/lib.rs:410-411,432,907-910"
+    },
+    {
+     "claim": "Expiring assertions (valid_until_ms) can never be renewed by the same asserter, and 'peer-verified'/'threshold-attested' bases cannot accrue to one identity across sessions, because each session's fresh ephemeral key yields a different asserter anchor and namespace.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:8-11,28-31,94-103"
+    },
+    {
+     "claim": "The signed content of an IdentityAssertion (fields 0-6) carries no session nonce, channel binding, or counterparty-key binding, so a 'co-present' double entry is byte-indistinguishable from two asynchronously relayed signatures; co-presence is a ceremony property invisible to any registry verifier and carries no machine-checkable security claim.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:16-34,56-73; dual-agent-harness universe/FLEET.md:258-260"
+    },
+    {
+     "claim": "The corpus itself marks the rite unbuilt and the decision open: edge-minting is 'Status: SPEC. No implemented system mints trust-graph edges today', section 7 explicitly refuses to choose between co-presence and custody, and the build order defers the /hall rite until the First Person decides \u2014 so SEATS.md's 'RPP dissolves the choice' is an argument, not a resolution.",
+     "evidence": "dual-agent-harness universe/FLEET.md:74,244-268,286-287; universe/SEATS.md:142-147"
+    },
+    {
+     "claim": "The only running two-gate ceremony (gatehouse-kya) contradicts the thesis mechanism on all three fronts: its keys are persistent custodial seeds that 'reproduce across restarts'; its revocation is a post-session supervisor act against a registry index; and its proverb is chosen by ONE side and stored as a hash commitment, with understanding scored by anchor-token coverage \u2014 explicitly not two-party independent compression matching.",
+     "evidence": "gatehouse-kya services/verify/gatehouse_verify/keys.py:8-13; issuance.py:1-8,55-82; understanding.py:1-13,43-53,67-75"
+    },
+    {
+     "claim": "The implemented harness-side VRC edge (vrc.mjs per HOLONS.md) is single-signed \u2014 { target, relation, by, sig }, one signer per edge \u2014 a different shape from assert_double_entry's two-assertion pair, so the 'both sign' mapping between the two systems is asserted, not demonstrated by any implemented artifact.",
+     "evidence": "dual-agent-harness HOLONS.md:51-71"
+    }
+   ],
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, any HTTP route or handler invoking assert_double_entry \u2014 repo-wide grep hits only the definition at crates/kappa-core/src/identity/assertion.rs:82 and its own test at :240)",
+    "not_found_in(kappa-registry-main@2af8656 crates/kappa-module-identity/src/lib.rs, any signature verification in revoke_handler or succession_put_handler \u2014 asserter_from_signature appears exactly once, at line 161 inside assert_handler)",
+    "not_found_in(dual-agent-harness universe/{SEATS.md,FLEET.md,universe.json} + HOLONS.md, any definition of the proverb match function, normalization rule, or machine-checkable match criterion \u2014 'match' occurs only as untyped prose)",
+    "not_found_in(dual-agent-harness universe/{SEATS.md,FLEET.md} + HOLONS.md, any cryptographic or operational definition of co-presence \u2014 no session identifier, channel binding, timeout, or counterparty-key binding is specified for the rite)",
+    "not_found_in(kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs fields 0-6, any session nonce, ceremony identifier, or co-presence attestation in the signed tuple)"
+   ]
+  },
+  {
+   "thesis_id": "T5",
+   "verdict_candidate": "REFUTED",
+   "attack_summary": "I traced both signature fields of IdentitySuccession end-to-end at commit 2af8656 (struct, HTTP handler, store trait, memory store impl, all 10 conformance tests) and compared against the actual assert_double_entry function and the enforced single-signature assertion-publish path. Every load-bearing term of the thesis fails on source: the signatures are never verified or even read by any code path (both are optional in the handler, defaulting to empty), conformance canonizes unsigned overwrite of a succession by a different successor, the succession doc declares one continuing owner rotating keys (not two parties), and the \"double-entry mint\" itself neither countersigns anything (its own test uses empty signatures) nor shares succession's mechanism (its distinctive move is one atomic epoch_advance over two assertions; succession_put performs no epoch_advance at all). The only surviving kernel is two doc-comment words (\"approving\"/\"accepting\") \u2014 documentary intent, not a discipline, and not cognate to the mint.",
+   "narrowed_form": "",
+   "counterevidence": [
+    {
+     "claim": "No 'countersign discipline' exists for succession: neither signature is ever verified, decoded for verification, or even required. The HTTP handler treats both as optional with silent empty defaults, and the store implementation never touches them except as inert bytes inside the kappa hash.",
+     "evidence": "crates/kappa-module-identity/src/lib.rs:907-910 (unwrap_or(\"\") + hex::decode(..).unwrap_or_default() for both signatures) and crates/kappa-core/src/store/memory/mod.rs:1095-1133 (identity_succession_put: only check is old_anchor != new_anchor at 1099-1100; old_signature/new_signature never read) at 2af8656"
+    },
+    {
+     "claim": "The accepted behavioral contract actively contradicts a countersign discipline: conformance canonizes that an unsigned record from anyone can overwrite an existing succession and redirect the chain to a different successor, so the signature pair confers zero protection.",
+     "evidence": "crates/kappa-conformance/tests/identity_substrate.rs:359-374 (succession_overwrite_replaces: overwrite with old_signature: vec![], new_signature: vec![] succeeds and re-points sha256:base) at 2af8656; also 253-254, 267-272, 350-351 (all succession tests pass with empty or garbage signatures like vec![1,2,3])"
+    },
+    {
+     "claim": "'Bilateral' is the wrong word: succession is one controller-in-transition, not two parties. The module doc defines succession as key rotation without losing ownership, and the ownership-transfer guard treats a successor AS the original owner (identity continuity), whereas the double-entry pairs two DIFFERENT asserters in two different namespaces.",
+     "evidence": "crates/kappa-core/src/identity/succession.rs:1 (\"key rotation without losing ownership\") and crates/kappa-core/src/store/memory/mod.rs:717-723 (successor accepted as owner) vs crates/kappa-core/src/identity/assertion.rs:77-78,94-95 (ns_a/ns_b from two distinct asserters) at 2af8656"
+    },
+    {
+     "claim": "The mechanisms are not cognate: the double-entry's distinctive discipline is atomicity \u2014 two blobs/tags/edges captured by ONE epoch_advance \u2014 while identity_succession_put performs no epoch_advance whatsoever (map insert + watermark blob + tag). The shapes also differ: one co-signed object vs two independently-signed objects with no shared signed artifact.",
+     "evidence": "crates/kappa-core/src/identity/assertion.rs:129-148 (single epoch_advance with both mutations) vs crates/kappa-core/src/store/memory/mod.rs:1102-1132 (no epoch_advance call) at 2af8656"
+    },
+    {
+     "claim": "The alleged prototype is itself not a countersign mechanism: assert_double_entry never verifies any signature, its own test constructs both assertions with signature: vec![], and it is called by no handler or production code \u2014 it exists only in its unit test.",
+     "evidence": "crates/kappa-core/src/identity/assertion.rs:82-151 (no verification), 227 and 237 (signature: vec![] in double_entry_produces_one_epoch) at 2af8656; callers: not_found_in(tree@2af8656, grep assert_double_entry outside assertion.rs)"
+    },
+    {
+     "claim": "The registry DOES have a real enforced signing discipline \u2014 and succession is conspicuously excluded from it: assertion publish rejects a missing signature with 400 and cryptographically verifies it via asserter_from_signature before storing; succession_put calls no crypto at all. Where the design intends signature enforcement, the code enforces it \u2014 the absence in succession is therefore evidence against 'discipline', not an unstated one.",
+     "evidence": "crates/kappa-module-identity/src/lib.rs:144-148 (signature required) and 161-167 (asserter_from_signature, error 'signature verification failed') vs lib.rs:888-937 (succession_put_handler: no verification call) at 2af8656"
+    },
+    {
+     "claim": "There is not even a defined signable content for the succession signatures: IdentitySuccession has no signable_bytes / canonical signed-subset, unlike IdentityAssertion which defines exactly which bytes its signature covers \u2014 so the two fields cannot participate in any verification protocol as written.",
+     "evidence": "crates/kappa-core/src/identity/succession.rs:19-33 (entire impl surface: struct only) vs crates/kappa-core/src/identity/assertion.rs:42-53,57-73 (signable_bytes + SignableAssertion) at 2af8656"
+    },
+    {
+     "claim": "'Mint' is not registry vocabulary: the codebase never names any operation a mint; the sole occurrence of the word is an unrelated comment about node registration idempotency. The 'double-entry mint' framing is imported by the prover, not evidenced by the source.",
+     "evidence": "crates/kappa-core/src/identity/node.rs:35 (only hit for case-insensitive 'mint': \"It will not mint a second identity (I-8)\") at 2af8656"
+    }
+   ],
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-core/src/identity/succession.rs): no signable_bytes method, no SignableSuccession subset, no definition of what bytes old_signature/new_signature cover",
+    "not_found_in(kappa-registry-main@2af8656, repo-wide grep 'old_signature|new_signature'): no code path that verifies, decodes-for-verification, or reads either signature after construction \u2014 hits are only the struct definition, the pass-through handler, conformance test literals, and README example",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs succession_put_handler lines 888-937): no call into kappa_core::crypto (no asserter_from_signature, no Verifier) on the succession path",
+    "not_found_in(kappa-registry-main@2af8656, repo-wide grep 'assert_double_entry'): no caller outside crates/kappa-core/src/identity/assertion.rs itself (definition + its own unit test); no HTTP handler exposes it",
+    "not_found_in(kappa-registry-main@2af8656, repo-wide case-insensitive grep 'mint'): no registry operation named 'mint'; sole occurrence is a negation comment in crates/kappa-core/src/identity/node.rs:35",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-conformance/tests/identity_substrate.rs Group 2, 10 succession tests): no test that rejects a succession for missing, malformed, or forged signatures"
+   ]
+  },
+  {
+   "thesis_id": "T6",
+   "verdict_candidate": "REFUTED",
+   "attack_summary": "Paired each of the four claimed commitments against the kappa-registry code at 2af8656 and the embassy design records at file level. Commitment 3 fails outright (kappa's federation layer auto-applies remote writes via tag_set with no countersign gate \u2014 the inverse of the embassy's 403+fork lane); commitment 4 fails (overlay is optional/feature-gated in kappa with plain-HTTP default vs enforced private-overlay-only in the embassy, and Veilid is a public anonymizing DHT, not a private membership tailnet); commitment 2 is valence-inverted (equivocation = Byzantine fault driving Degraded trust and convergence vs braid = permanent plurality as the goal, and ordinary tag disagreement is clobbered last-pull-wins); commitment 1 is real in kappa but has no anchor in the embassy records. At most a thin family resemblance survives, not \"the same four design commitments.\"",
+   "counterevidence": [
+    {
+     "claim": "Commitment 3 (refusal-to-write) is not a kappa commitment: the registry accepts writes as its purpose, and its federation layer performs the OPPOSITE of the embassy's fork-countersign lane \u2014 remote peers' tags are applied directly into the local store with no endorsement gate, and the full tag list is served to any caller without a write-refusal or countersignature concept.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-transport-veilid/src/reconcile.rs:180 (self.store.tag_set(&ns_ref, &tag.name, &tag.kappa) applying pulled remote tags) and :311-350 (PROTO_DIFF_PULL_REQ serves all tags to any caller) at 2af8656; contrast embassy fork lane: C:/Users/mitch/.wiki/embassy.localhost/pages/the-runtime-plan:17 ('direct writes to an embassy are refused (verified: 403) \u2014 by design... the fork... is both the endorsement') and C:/Users/mitch/.wiki/chronicles/2026-08-06_embassy-network-personal-machine.md:82-84"
+    },
+    {
+     "claim": "Commitment 2 (disagreement preserved as data) names opposite goals: kappa treats a conflicting peer claim as a Byzantine FAULT that degrades trust and exists to be resolved (convergence), and erases ordinary tag disagreement by last-pull-wins overwrite; the embassy braid keeps disagreement permanently as the desired steady state ('braided, never merged').",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/probe.rs:83 ('that is equivocation -- a Byzantine fault'), crates/kappa-core/src/identity/trust.rs:26 ('Fault detected. Something is wrong.'), :48-50 (is_faulted matches Degraded), :85 (Equivocation = 'A peer signed two conflicting epoch roots'), crates/kappa-transport-veilid/src/reconcile.rs:141-143,179-189 (divergent local tags overwritten by remote values) at 2af8656; contrast C:/Users/mitch/.wiki/embassy.localhost/pages/the-runtime-plan:12 ('views are braided, never merged, so disagreement is preserved as data')"
+    },
+    {
+     "claim": "Commitment 1 (absence is not failure) is anchored only on the kappa side; the embassy design records contain no such commitment \u2014 the nearest text (PASS/OPEN beat verdicts) concerns incomplete ceremony beats, not absence of peers or attestations.",
+     "evidence": "kappa side real: C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/trust.rs:4-5 ('Absence is not failure (I-3): no peers = Standalone, not Degraded'), :16-19, and trust.rs:60-69 (DegradeReason has no Unreachable variant; probe.rs:73-75 keeps Unreachable outside fault states), crates/kappa-transport-veilid/src/reconcile.rs:281-296 (unknown namespace answered as epoch 0, not error) at 2af8656; embassy side: not_found_in(C:/Users/mitch/.wiki/embassy.localhost/pages/* + C:/Users/mitch/.wiki/chronicles/2026-08-06_embassy-network-personal-machine.md, any absence-is-not-failure design statement)"
+    },
+    {
+     "claim": "Commitment 4 (overlay-native deployment) mismatches in modality and kind: the embassy enforces private-overlay-ONLY exposure (default-deny firewall, serve lane, 'NOT public internet'); kappa's default deployment is plain HTTP on 127.0.0.1:5000, the overlay transport is an optional feature-gated add-on whose shipped default is NoOpTransport (NotConfigured), and the overlay it does support (Veilid) is a public anonymizing DHT, not a private membership tailnet with an admin trust root.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-server/src/config.rs:9,121 (default 127.0.0.1:5000), src/main.rs:748-751 (#[cfg(feature = \"veilid\")], started only if veilid_storage_dir set), crates/kappa-core/src/transport.rs:26-44 (NoOpTransport returns NotConfigured), crates/kappa-core/src/identity/probe.rs:200 ('http://peer:8080' endpoints) at 2af8656; contrast C:/Users/mitch/.wiki/_tailnet_share.ps1:17 ('Tailnet-only (WireGuard-encrypted). NOT public internet. Funnel is deliberately not used.') and C:/Users/mitch/.wiki/chronicles/2026-08-06_embassy-network-personal-machine.md:37-43 (default-deny rules)"
+    },
+    {
+     "claim": "The kappa concept literally named 'absence' is a cryptographic non-membership PROOF relative to a signed epoch root (an artifact you can hand a verifier), a mechanism with no counterpart of any kind in the embassy network \u2014 showing the thesis's shared-vocabulary pairing rides on words, not mechanisms.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/absence.rs:1-27 (AbsenceProof: AKD non-membership proof bytes bound to epoch_root_kappa) at 2af8656; not_found_in(C:/Users/mitch/.wiki/embassy.localhost/pages/* + chronicle, any absence-proof or non-membership mechanism)"
+    }
+   ],
+   "narrowed_form": "",
+   "absences": [
+    "not_found_in(C:/Users/mitch/.wiki/embassy.localhost/pages/{the-embassy-network,a-personal-machine-in-the-embassy-network,the-runtime-plan,welcome-visitors} + C:/Users/mitch/.wiki/chronicles/2026-08-06_embassy-network-personal-machine.md, scope: any design statement that absence/unreachability is not failure)",
+    "not_found_in(kappa-registry-main@2af8656, scope: crates/kappa-core/src/transport.rs + identity/probe.rs + crates/kappa-transport-veilid/src \u2014 any refusal-of-inbound-write-by-design or fork/countersignature endorsement gate in the federation path; reconcile serves tags to any caller and applies pulled tags directly via tag_set)",
+    "not_found_in(kappa-registry-main@2af8656, scope: crates/kappa-core/src/identity/trust.rs DegradeReason \u2014 no Unreachable variant; peer unreachability never enters a fault state)",
+    "not_found_in(C:/Users/mitch/.wiki/embassy.localhost/pages/* + chronicle, scope: any absence-proof / non-membership-proof mechanism analogous to kappa AbsenceProof)"
+   ]
+  },
+  {
+   "thesis_id": "T7",
+   "verdict_candidate": "REFUTED",
+   "attack_summary": "I attacked the \"without semantic loss\" claim by enumerating what verify_vrc and the VRC schema enforce and testing whether each obligation survives the reduction to a single IdentityAssertion plus AKD absence checks, reading both codebases at file level. The mapping loses the bilateral two-party proof structure (one asserter signature vs schema-mandated exactly-two proofs by two distinct parties over the same bytes), loses immediate revocation (revocations never reach the AKD, AKD publish is best-effort warn-and-continue, and the shipped absence handler emits a literal string \"nonmembership\" with no proof bytes while conflating any AKD error with absence), loses the two-gate evidence conjunction (the pointed-to ledger event stores only payloadDigest, so vrcDigest/statusListIndex/evidence hashes are unrecoverable from the pointer chain), and the basis-rung correspondence is a rhyme: basis is unvalidated free text, \"threshold-attested\" exists only in doc comments, and gatehouse has no threshold or multi-authority issuance ceremony \u2014 its only multi-authority act is Act II bundle pooling between independent single-supervisor ceremonies.",
+   "narrowed_form": "",
+   "counterevidence": [
+    {
+     "claim": "Bilaterality is lost: a VRC is well-formed only with exactly two DataIntegrityProofs by two distinct parties (supervisor + agent) over the same credential bytes, and verify_vrc rejects 'credential is not bilateral'; an IdentityAssertion carries exactly one asserter and one signature over fields 0-6, so the agent's counter-signature has no slot.",
+     "evidence": "gatehouse-kya@550c239 packages/contracts/schema/vrc.schema.json:79-96 (minItems 2, maxItems 2) and services/verify/gatehouse_verify/issuance.py:210-213; kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:17-34 (single asserter field 0, single signature field 7)"
+    },
+    {
+     "claim": "The double-entry mechanism does not repair bilaterality: assert_double_entry stores two DIFFERENT assertions each singly signed over its OWN bytes ('A asserts X about B' and 'B asserts Y about A'), not two parties signing the same bytes, and it has no HTTP surface in the shipped identity module.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:75-99; not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs route registrations 1174-1277 \u2014 no route invokes assert_double_entry)"
+    },
+    {
+     "claim": "The shipped absence handler cannot support the standing check: on AKD lookup failure it returns the literal JSON string \"nonmembership\" with no proof_bytes, no epoch, no epoch_root \u2014 an unauthenticated claim of absence, not an AKD non-membership proof \u2014 and it treats ANY lookup error (Err(_)) as absence, conflating storage/VRF failure with never-published.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-module-identity/src/lib.rs:523-539"
+    },
+    {
+     "claim": "The AbsenceProof type the thesis leans on is dead code at the handler layer: it is defined and re-exported but never constructed outside its own unit test, and AkdManager exposes only publish/lookup/audit/get_public_key \u2014 no non-membership proof generation API exists.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/absence.rs:16-27; not_found_in(kappa-registry-main@2af8656, crates/ \u2014 any non-test constructor of AbsenceProof); crates/kappa-akd/src/lib.rs:431-496 (publish/lookup/audit only)"
+    },
+    {
+     "claim": "Revocation semantics are lost twice over: (a) gatehouse revocation 'fails verification everywhere, immediately' via a live statusListIndex check, but kappa revocations are never published to the AKD (revoke_handler does store+tag+epoch only), so no facet convention on the shipped code can make AKD absence attest non-revocation; (b) even for assertions, AKD publish is best-effort eventually-consistent \u2014 failure only logs a warning and the assertion stays committed \u2014 so absence-in-AKD does not entail absence-in-registry, and a standing check can report good standing after a revocation marker was committed.",
+     "evidence": "gatehouse-kya@550c239 services/verify/gatehouse_verify/issuance.py:201-203 and 5-8; kappa-registry-main@2af8656 crates/kappa-module-identity/src/lib.rs:427-470 (revoke_handler, no akd.publish) and 244-261 (AKD publish after commit, tracing::warn on failure)"
+    },
+    {
+     "claim": "The hash-pointer value dead-ends at a digest: audit events store payloadDigest (a hash of the payload), not the payload, so from the verdict event alone the relying party cannot recover vrcDigest, statusListIndex, or the two evidence hashes \u2014 the revocation check and two-gate anchoring checks of verify_vrc are unexecutable from the assertion's value even WITH full ledger access.",
+     "evidence": "gatehouse-kya@550c239 services/verify/gatehouse_verify/ledger.py:45-56 (payloadDigest: content_hash(payload)) vs issuance.py:172-179 (vrc.issued payload carries vrcDigest + statusListIndex) and issuance.py:201-215 (checks needing those values)"
+    },
+    {
+     "claim": "The two-gate provenance collapses into one facet: the VRC schema enforces a CONJUNCTION \u2014 evidence must contain both UnderstandingChallengeAttempt and SupervisorApproval \u2014 and verify_vrc rejects 'evidence does not carry both gates'; a single facet/value pair has no slot for two typed evidence anchors.",
+     "evidence": "gatehouse-kya@550c239 packages/contracts/schema/vrc.schema.json:49-68 (allOf contains both types) and issuance.py:204-206"
+    },
+    {
+     "claim": "Basis rungs rhyme rather than correspond: basis is unvalidated free text \u2014 the assert handler defaults it to 'self-asserted' and no code path checks the string or binds 'threshold-attested' to any threshold cryptography (frost is in the dependency tree but untouched by assertion verification, which is single-algorithm single-key asserter_from_signature).",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-module-identity/src/lib.rs:141 and 161-167; not_found_in(kappa-registry-main@2af8656, crates/ \u2014 any validation of basis or binding of 'threshold-attested' to threshold signatures; the string occurs only in doc comments at crates/kappa-core/src/identity/assertion.rs:8-9 and binding.rs:16)"
+    },
+    {
+     "claim": "The 'multi-authority = threshold-attested' rung maps a gatehouse ceremony that does not exist: the only multi-authority mechanism is Act II intelligence pooling, which is bundle EXCHANGE between independent single-supervisor ceremonies \u2014 each bundle is assembled under one authority's own bilateral VRC and verified against that one issuer's revocation list; there is no t-of-n or joint attestation of an admission outcome anywhere in issuance, harness, pooling, or the frozen schemas.",
+     "evidence": "gatehouse-kya@550c239 services/verify/gatehouse_verify/pooling.py:68-109 (single issuerAuthority, single vrc) and 112-137 (verify against ONE issuer's registry); not_found_in(gatehouse-kya@550c239, services/verify/gatehouse_verify/{issuance,harness,pooling}.py + packages/contracts/schema \u2014 any multi-authority or threshold issuance path)"
+    },
+    {
+     "claim": "Even the 'single supervisor = peer-verified' rung is off in kappa's own semantics: basis states how the ASSERTER knows the claim; the supervisor asserting the outcome of a ceremony it itself conducted is self-attestation of its own act, whereas 'peer-verified' implies a verifying party distinct from the claimant \u2014 the mapping relabels rather than preserves the epistemic relation.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:8-9 (basis = 'how the asserter knows this'); gatehouse-kya@550c239 services/verify/gatehouse_verify/issuance.py:130-131,172-179 (issuer = the same supervisor who ran gate one and appends the verdict event)"
+    },
+    {
+     "claim": "Admission outcomes that are not VALIDATED break the mapping: verdict events include vrc.refused and manifest.issued (MIRAGE sandbox scope from a credential-less DeploymentManifest with capability caps and TTL); an assertion whose value is 'the verdict event hash' is shape-identical for admitted and refused agents \u2014 existence of the assertion cannot be read as admission without dereferencing the whole gatehouse stack, and the manifest's granted-scope semantics have no assertion field at all.",
+     "evidence": "gatehouse-kya@550c239 services/verify/gatehouse_verify/issuance.py:109-122 (vrc.refused verdict event) and 219-240 (sandbox_manifest: scope WITHOUT credential)"
+    },
+    {
+     "claim": "One point FOR the thesis survived attack: the validity-window leg holds \u2014 valid_from_ms/valid_until_ms are native on IdentityAssertion and a non-expiring VRC (validFrom required, validUntil optional and unemitted by issuance) maps cleanly to valid_until_ms = None.",
+     "evidence": "kappa-registry-main@2af8656 crates/kappa-core/src/identity/assertion.rs:29-31; gatehouse-kya@550c239 packages/contracts/schema/vrc.schema.json:23-24,98 and issuance.py:128-155 (no validUntil emitted)"
+    }
+   ],
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, crates/ \u2014 any construction of AbsenceProof outside its own unit test in crates/kappa-core/src/identity/absence.rs:36; no handler or AkdManager code path builds one)",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-akd/src/lib.rs \u2014 any non-membership proof generation API on AkdManager; the impl exposes only new/publish/lookup/audit/get_public_key)",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs:427-470 revoke_handler \u2014 any AKD publish of revocations; only assert_handler publishes to AKD)",
+    "not_found_in(kappa-registry-main@2af8656, crates/ \u2014 any validation of the basis string or any code binding 'threshold-attested' to threshold cryptography; the string appears only in doc comments at crates/kappa-core/src/identity/assertion.rs:8-9 and crates/kappa-core/src/identity/binding.rs:16)",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs:1174-1277 \u2014 any HTTP route invoking assert_double_entry; it is a store-level function exercised only by its own test)",
+    "not_found_in(gatehouse-kya@550c239, services/verify/gatehouse_verify/{issuance,harness,pooling}.py + packages/contracts/schema/*.json \u2014 any multi-authority, quorum, or threshold issuance ceremony; the sole multi-authority mechanism is Act II bundle pooling between independent single-supervisor ceremonies)"
+   ]
+  },
+  {
+   "thesis_id": "T8",
+   "verdict_candidate": "NARROWED",
+   "attack_summary": "I read the AnchorRef schema and the issue/revoke anchor clauses in full, then checked each requirement against the shipped kappa-registry endpoints at 2af8656. The core mapping survives (assertion value = digests+tier, ref = assertion kappa, deref via the namespace-ignoring blob GET, mirror via POST /identity/revoke targeting the same assertion kappa), but three attacks landed: (1) the shipped revoke endpoint performs zero signature verification and honors a caller-claimed asserter string, so mirror marks are forgeable by any third party and permanent (grow-only set); (2) \"digests and tier only\" is unenforceable \u2014 /identity/assert has no filter/schema hook; (3) the mandatory RevocationReason enum exceeds \"only the revocation mark and credential digest\" under a strict reading. NARROWED rather than REFUTED.",
+   "narrowed_form": "T8 holds only in this reduced form: kappa-registry at 2af8656 can HOST the AnchorRef interface with zero Trust Tasks spec changes as a promise-discipline deployment \u2014 the gate authority anchors via POST /identity/assert with value bytes voluntarily limited to digests+tier, uses the assertion kappa as the opaque ref (dereferenceable because the OCI blob GET ignores its namespace segment), and mirrors revocation via POST /identity/revoke against the same kappa with a pinned constant RevocationReason. It does NOT hold as an enforced interface: the registry cannot enforce \"digests and tier only\" (no filter/schema on the identity path), cannot attribute or authenticate mirror marks (revoke accepts absent/unverified signatures, so marks are third-party forgeable and permanently grow-only), and provides no shipped binding from a reverse-DNS namespace to a registry instance (out-of-band convention only). \"Anchors are evidence, never authority\" survives only because the Trust Tasks status endpoint remains authoritative \u2014 the kappa-hosted anchor is strictly weaker evidence than the signed-revocation model the ceremony assumes.",
+   "counterevidence": [
+    {
+     "claim": "The revocation mirror mark is unauthenticated in the shipped endpoint: POST /identity/revoke accepts an absent or arbitrary signature (unwrap_or(\"\")/unwrap_or_default, never verified) and a caller-claimed asserter string, while POST /identity/assert cryptographically derives the asserter from a verified signature \u2014 so any third party can post a mark that resolution will honor (it matches only on asserter string + assertion kappa), falsely and permanently marking an admitted agent's anchor as revoked; this diverges from the Trust Tasks revoke ceremony whose proof is REQUIRED because an unsigned revocation is 'either forgeable or unattributable'.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:393-411 (revoke_handler, no verification) vs lib.rs:161-169 (assert_handler verifies); C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/resolution.rs:52-54 (string match); C:/Users/mitch/dtgwg-trust-tasks-tf-mage/specs/agent-admission/revoke/0.1/spec.md:23-25 \u2014 all at kappa-registry-main@2af8656"
+    },
+    {
+     "claim": "Forged marks are irreversible: revocations are a grow-only set with no deletion endpoint in the identity module, and the Trust Tasks spec itself declares mirrored marks permanent \u2014 so the forgery in the previous claim cannot be repaired on-registry.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/revocation.rs:1 ('grow-only set of voided assertions'); no DELETE route for revocations in C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:1174-1277 (register()); C:/Users/mitch/dtgwg-trust-tasks-tf-mage/specs/agent-admission/revoke/0.1/spec.md:28"
+    },
+    {
+     "claim": "'Digests and tier only' can only be promised, never enforced: the identity assert path stores arbitrary opaque value bytes with no filter or schema evaluation (ingest_verified checks only the digest claim), whereas the OCI blob path does evaluate namespace filters before storing \u2014 the enforcement machinery exists in the registry but is not wired to the anchor-relevant endpoint.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:139-140,189-242 (assert_handler, no filter step); C:/Users/mitch/kappa-registry-main/crates/kappa-module-oci/src/blob.rs:134 (evaluate_filters on OCI path only); C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/store/mod.rs:117-127 (ingest_verified verifies digest claim only) \u2014 at 2af8656"
+    },
+    {
+     "claim": "The shipped mirror wire format carries MORE than 'only the revocation mark and credential digest': kappa's Revocation has a PERMANENT, mandatory categorical reason (5-value enum, handler silently defaults unmapped strings to Superseded) plus revoked_at_ms \u2014 a category like 'key-compromise' vs 'privilege-withdrawn' publicly discloses why standing ended, which the Trust Tasks mirror-content clause excludes; compliance requires the extra-spec discipline of pinning a constant category.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/revocation.rs:3-8,12-38 (PERMANENT CBOR keys, required reason); C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:401-408 (default-to-Superseded coercion); C:/Users/mitch/dtgwg-trust-tasks-tf-mage/specs/agent-admission/revoke/0.1/spec.md:141-142 ('mirrors MUST carry only the revocation mark and credential digest \u2014 never the reason text')"
+    },
+    {
+     "claim": "Reverse-DNS namespace semantics have no shipped counterpart: AnchorRef.namespace names the external registry in reverse-DNS form, but kappa's identity surface exposes only key-derived anchors (whoami: anchor/algorithm/trust_position) and UUID-deterministic namespaces derived from asserter anchors \u2014 the binding from a reverse-DNS string to a kappa instance/endpoint is pure out-of-band convention that neither the specs nor the registry ships.",
+     "evidence": "C:/Users/mitch/dtgwg-trust-tasks-tf-mage/specs/agent-admission/_shared/0.1/admission.schema.json:92-96; C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:81-90 (whoami); C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/identity/assertion.rs:94-95 (NamespaceRef::deterministic) \u2014 at 2af8656"
+    },
+    {
+     "claim": "Discoverability of a specific anchored entry's revocation status through the identity JSON API is impaired: GET /identity/resolve/{subject} returns neither the assertion value nor the assertion kappa (only asserter/subject/facet/basis/valid_from_ms plus aggregate revoked_count), so a relying party holding AnchorRef.ref cannot match its ref against the resolve output; it must instead use the namespace-ignoring blob GET plus edge listing \u2014 the interface is satisfiable but only through this composite path.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:355-374 (resolve response shape); C:/Users/mitch/kappa-registry-main/crates/kappa-module-oci/src/blob.rs:223 (get() takes _ns unused, blob fetch is namespace-agnostic); C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:441-451 (Revocation edge, target = assertion kappa) \u2014 at 2af8656"
+    },
+    {
+     "claim": "In favor of partial survival (what the thesis gets right): the ext slot needs no spec change, the mirror-to-same-registry clause is mechanically satisfiable (revoke targets the issuance assertion's kappa in the same instance), and mirror timing constraints bind only the gate authority, not the registry.",
+     "evidence": "C:/Users/mitch/dtgwg-trust-tasks-tf-mage/specs/agent-admission/issue/0.1/spec.md:122,226-229; C:/Users/mitch/dtgwg-trust-tasks-tf-mage/specs/agent-admission/revoke/0.1/spec.md:72-74; C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:413-419 (Revocation carries assertion_kappa) \u2014 at 2af8656"
+    }
+   ],
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs revoke_handler lines 387-480): no signature verification of any kind on POST /identity/revoke \u2014 signature is optional and stored unverified",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs assert_handler lines 117-271): no filter or schema evaluation before storing an identity assertion (the evaluate_filters hook exists only on the OCI blob path, crates/kappa-module-oci/src/blob.rs:134)",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs register() lines 1174-1277): no DELETE or amendment route for revocations \u2014 the grow-only set has no repair path for forged marks",
+    "not_found_in(kappa-registry-main@2af8656, crates/ [kappa-core identity + kappa-module-identity]): no reverse-DNS registry-instance identifier primitive or namespace-to-endpoint discovery mechanism; node identity is a key-derived anchor only",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-module-identity/src/lib.rs resolve_handler response lines 355-374): no assertion value and no assertion kappa in the resolve output \u2014 a relying party cannot match an AnchorRef.ref against resolve results directly"
+   ]
+  },
+  {
+   "thesis_id": "T9",
+   "verdict_candidate": "NARROWED",
+   "attack_summary": "Hunted the denied third gap by reading the full identity module at 2af8656 against the fetched public spec. Found it: the spec's privacy-preserving presentation layer \u2014 Pairwise ZKP (hide R-DIDs) and Community-Anchored ZKP (cross-credential possession without revealing DIDs), mandated as the default presentation mode and the stated rationale for the VRC/VMC schema shapes \u2014 has no registry carrier, and the registry explicitly disclaims it (audience.rs: \"without requiring BBS+ or zero-knowledge proofs\") while its double-entry primitive publicly links both half-edges of a relationship in one epoch, inverting the pairwise-privacy property. A consistency pincer also destabilizes \"exactly two\": under the loose carrier standard that lets VEC/VPC ride opaque bytes, taskContext fits in Edge.metadata (Option<Vec<u8>>) and the VWC gap dissolves to one; under the strict typed-field standard, ZKP presentation is a third. The data-structure-level mapping itself survived my attack, so NARROWED rather than REFUTED.",
+   "narrowed_form": "At the data-structure level only \u2014 credential content, issuer/subject edges, validity windows, bidirectional pairing, digest references, and revocation \u2014 the DTG cred-spec types express on kappa-registry primitives with the two named gaps (VIC: no invitation primitive, re-anchorable to Capability/Delegation; VWC: no typed task-context carrier, noting taskContext is a base-structure field of all DTGCredentials, not VWC-specific). The claim does NOT extend to presentation semantics: the spec's ZKP constructions (Pairwise ZKP hiding R-DIDs; Community-Anchored ZKP for DID-hiding cross-credential possession), mandated as default presentation for VRC/VMC, constitute a third load-bearing gap with no registry carrier \u2014 the registry's audience pseudonyms and Merkle field disclosure explicitly and by design do not provide them, and epoch-linked double-entry publication actively correlates what pairwise R-DIDs hide. The r-card clause is excluded as vacuous: the spec defines it as a non-credential VDS deferred to a separate specification.",
+   "counterevidence": [
+    {
+     "claim": "Third load-bearing gap: the spec's Pairwise ZKP (VRC: disclose personas while hiding R-DIDs) and Community-Anchored ZKP (VMC: prove VRC+VMC possession and shared C-DID without revealing DIDs) are part of the type definitions ('schemas are kept simple to enable common predicates'; ZKP presentation is the directed default), and no registry primitive carries hidden-issuer or ZK possession predicates.",
+     "evidence": "Spec sections VRC/VMC + 'Selective Disclosure & Zero-Knowledge' at https://trustoverip.github.io/dtgwg-cred-spec/ (fetched 2026-08-18); not_found_in(kappa-registry-main@2af8656, crates/**/*.rs, grep 'bbs|snark|groth|bulletproof|sigma.proof|possession' \u2014 only hits: audience.rs disclaimer, atproto DPoP JWT)"
+    },
+    {
+     "claim": "The registry's privacy mechanism explicitly disclaims the ZKP requirement by design: deterministic per-audience BLAKE3 pseudonyms, linkable across presentations to the same audience and incapable of hidden-field predicates.",
+     "evidence": "crates/kappa-core/src/identity/audience.rs:5 ('Prevents cross-audience correlation without requiring BBS+ or zero-knowledge proofs') and audience.rs:14-18 at 2af8656"
+    },
+    {
+     "claim": "Merkle per-field selective disclosure cannot express 'hide R-DID while proving valid issuance': the assertion signature covers fields 0-6 and verifies only against the asserter's (issuer's) known key, so hiding the issuer leaf breaks verification; each disclosure also reveals the same root/kappa as a correlation handle.",
+     "evidence": "crates/kappa-core/src/merkle.rs:5 + crates/kappa-core/src/identity/assertion.rs:12,42-53 at 2af8656"
+    },
+    {
+     "claim": "The registry's bidirectional-relationship primitive inverts the spec's pairwise-privacy property: both half-edges of a VRC pair are ingested, tagged, edged, and captured under ONE public epoch advance, permanently linking the two directions in the epoch/AKD audit structure \u2014 the correlation pairwise R-DIDs exist to prevent.",
+     "evidence": "crates/kappa-core/src/identity/assertion.rs:82-151 (esp. 129-148, single epoch_advance with both AssertionPublish mutations) at 2af8656"
+    },
+    {
+     "claim": "The 'exactly two' count is unstable under any uniform carrier standard: Edge carries a generic metadata Option<Vec<u8>> that could hold a threadId under the same loose standard that lets VEC/VPC content ride opaque assertion value bytes \u2014 dissolving the VWC gap to leave one gap; under a strict typed-field standard, ZKP presentation makes three.",
+     "evidence": "crates/kappa-core/src/types.rs:381-394 (Edge.metadata: Option<Vec<u8>> at line 393) at 2af8656"
+    },
+    {
+     "claim": "The taskContext gap is mischaracterized as VWC-specific: the spec places taskContext in the base structure of ALL DTGCredentials (OPTIONAL unless the type requires it), with holder conformance requiring reachable trust-task outcome evidence for any taskContext-bearing credential \u2014 the missing carrier affects every type, not just VWC.",
+     "evidence": "Spec 'Base Structure (All Credentials)' + Conformance Targets (Holders), https://trustoverip.github.io/dtgwg-cred-spec/ (fetched 2026-08-18)"
+    },
+    {
+     "claim": "The r-card clause of the thesis is vacuous: the spec explicitly states the r-card 'is a verifiable data structure (VDS), not a DTGCredential subtype' and defers its definition to the planned DTG Verifiable Data Structures specification, so there is no normative content to express (its one stated property, self-updating, maps to tag versioning).",
+     "evidence": "Spec r-card section, https://trustoverip.github.io/dtgwg-cred-spec/ (fetched 2026-08-18); crates/kappa-core/src/types.rs:202-209 (TagEntry with version) at 2af8656"
+    },
+    {
+     "claim": "Thesis-favorable findings that survived attack: VIC gap confirmed real, with Capability and Delegation relations present as re-anchor targets; revocation covered; VWC digest covered by content-addressing and WitnessReceipt.",
+     "evidence": "crates/kappa-core/src/types.rs:243 (Capability), 267 (Delegation), 253 (WitnessReceipt); crates/kappa-core/src/identity/revocation.rs:12-38 at 2af8656"
+    }
+   ],
+   "absences": [
+    "not_found_in(kappa-registry-main@2af8656, crates/**/*.rs: any ZKP/BBS+/SNARK/possession-proof primitive; grep 'bbs|snark|groth|bulletproof|sigma.proof|possession' yields only audience.rs's explicit disclaimer and kappa-module-atproto DPoP JWT session code)",
+    "not_found_in(kappa-registry-main@2af8656, crates/**/*.rs: any invitation primitive; grep 'invit' yields only kappa-module-atproto/src/xrpc.rs:84 inviteCodeRequired JSON constant \u2014 confirms the thesis's VIC gap)",
+    "not_found_in(kappa-registry-main@2af8656, crates/kappa-core/src: any typed task-context or thread-id field; grep 'task.?context|thread.?id' yields zero hits \u2014 confirms the carrier gap, though Edge.metadata Option<Vec<u8>> at types.rs:393 is an untyped candidate carrier)",
+    "not_found_in(kappa-registry-main@2af8656, crates/**/*.rs: any persona or endorsement primitive; grep 'persona|endors' yields zero hits \u2014 consistent with thesis's claim that VPC/VEC express via generic assertion facets rather than dedicated primitives)"
+   ]
+  },
+  {
+   "thesis_id": "T10",
+   "verdict_candidate": "NARROWED",
+   "attack_summary": "I attacked the thesis's own definitional parenthetical (DID-to-role mapping, issuer acceptability, revocation, ZK-readability) function by function against the tree at 2af8656 and the fetched DTG cred spec, which defines the trust registry as the \"Authoritative source for roles\" that \"Map[s] DIDs to roles and policies\" and \"Determine[s] acceptable issuers\". Findings: no role/governance object exists anywhere (only cluster quorum Voter/Learner roles); issuer acceptability exists only as a reader-local TrustPolicy/AllowList explicitly documented \"NOT stored, NOT propagated, NOT part of the Merkle commitment\" and instantiated allow_all() - a deliberate architectural inversion of \"authoritative source\"; the revoke endpoint accepts an absent/unverified signature so the typed revocation set is unauthenticated, and revocations never enter the AKD so non-revocation is unprovable; both run-01 caveats confirmed and deepened (persisted roots unsigned with empty signer_anchor, with_signature test-only; proof endpoint returns tag_index with zero Merkle siblings despite claiming an inclusion proof; absence endpoint returns the literal string \"nonmembership\"; AKD runs on HardCodedAkdVRF). The registry-object claim fails; only a substrate claim survives.",
+   "narrowed_form": "kappa-registry at 2af8656 is a candidate transparency/storage SUBSTRATE beneath a DTG trust registry: it provides real AKD membership and append-only audit proofs over subject/facet assertion labels (kappa-module-identity/src/lib.rs:249-261, 621-656), a Merkle proof library (kappa-core/src/merkle.rs:47,74,119), hash-chained epoch roots with selective-disclosure leaf proofs (kappa-core/src/epoch.rs:221-231), and a typed revocation record (kappa-core/src/identity/revocation.rs:12-38), onto which a role/facet vocabulary could be layered as assertions. It does NOT implement the trust-registry object itself: no role or issuer-policy semantics exist in committed state, revocation writes are unauthenticated and outside the proof tree, and no endpoint emits a ZK-consumable witness (signed stable root + Merkle path); the reader-local trust design (auth.rs:7-11, trust.rs I-7) must be reversed, not merely extended, for the registry to become the spec's 'authoritative source'.",
+   "counterevidence": [
+    {
+     "claim": "The spec's trust registry is the authoritative source mapping DIDs to roles, but kappa-registry contains no role or governance vocabulary at all; the only 'role' type in the tree is cluster-replication quorum roles Voter/Learner, unrelated to trust governance.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-core/src/membership.rs:60-68 (MemberRole = Voter | Learner, 'Role of a cluster member') at 2af8656; role terms from the spec (trust anchor, IDVP, initiator, VTC, VTN): not_found_in(tree@2af8656, whole tree, case-insensitive grep)"
+    },
+    {
+     "claim": "Issuer acceptability is architecturally inverted, not merely unimplemented: the only issuer-policy mechanism (TrustPolicy/AllowList) is documented as reader-local and deliberately excluded from the committed state, and the server wires it as allow_all(); the spec's registry must be the authoritative determiner of acceptable issuers.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-server/src/auth.rs:7-11 ('reader-local, non-propagating assertion filter... NOT stored, NOT propagated, NOT part of the Merkle commitment'); main.rs:444 (auth::AllowList::allow_all()); kappa-module-identity/src/lib.rs:45 ('If not registered, all asserters are trusted (permissive default)'); kappa-core/src/identity/trust.rs:3 ('Trust is not persisted (I-7)') at 2af8656; spec quotes 'Authoritative source for roles', 'Determine acceptable issuers' fetched from https://trustoverip.github.io/dtgwg-cred-spec/ on 2026-08-18"
+    },
+    {
+     "claim": "The typed revocation set is unauthenticated: POST /identity/revoke takes the asserter identity from the JSON body and treats the signature as optional, decoding it with unwrap_or_default and never verifying it, so anyone can revoke anyone's assertion; contrast the assert path which cryptographically derives the asserter from a verified signature.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:393-396 (asserter from body), 410-411 (signature_hex unwrap_or(\"\"), hex::decode unwrap_or_default, no verification) vs. 161-167 (assert_handler verifies via asserter_from_signature) at 2af8656"
+    },
+    {
+     "claim": "Revocations are invisible to the proof machinery: the AKD receives only assertion publishes, never revocations or watermarks, and revocation reads require a linear scan across all namespaces with no accumulator or commitment, so a ZK proof against the AKD root would accept revoked assertions and non-revocation is unprovable.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:249-261 (only akd.publish site, assertions only; grep '\\.publish\\(' over crates/ confirms) and lib.rs:307-310 ('Revocations and watermarks still need namespace scan (not indexed cross-namespace yet)') at 2af8656"
+    },
+    {
+     "claim": "Persisted epoch roots are unsigned with an empty signer_anchor in both store implementations; EpochRoot::with_signature is called only in a unit test; the run-01 caveat holds and is worse: even the signer_anchor leaf is the empty string, so leaf 6 commits to nothing.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-store-redb/src/epoch.rs:79-87 (signer_anchor: String::new(), no with_signature) and kappa-core/src/store/memory/mod.rs:488-496 (same); production with_signature call: not_found_in(tree@2af8656, crates/ excluding kappa-core/src/epoch.rs:387 test)"
+    },
+    {
+     "claim": "The inclusion-proof endpoint returns no proof: GET /v2/{ns}/_root/proof/{name} responds with root kappa, epoch_number, tag_name, tag_index, timestamp_ms and zero Merkle siblings or leaf bytes, despite its own doc comment claiming 'a Merkle inclusion proof for the named tag'; a ZK circuit has no witness to verify against the root.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-distribution/src/namespace.rs:114-142 (doc comment at 115 vs. JSON body at 136-142) at 2af8656"
+    },
+    {
+     "claim": "The only signed root is an ad-hoc per-request signature over the string 'ns\\nroot_kappa\\ntimestamp' with a fresh timestamp, not a stored signature over the Merkle root, so there is no stable signed commitment usable as a ZK public input and no equivocation accountability at rest.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-distribution/src/namespace.rs:79-91 (?signed=true path: message = format!(\"{}\\n{rk}\\n{timestamp}\"), signed at request time) at 2af8656"
+    },
+    {
+     "claim": "The absence endpoint returns the literal JSON string 'nonmembership' on lookup failure instead of a cryptographic non-membership proof; the AbsenceProof type with proof_bytes exists but is dead code, never constructed by any handler.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-module-identity/src/lib.rs:523-539 ('\"proof\": \"nonmembership\"' on Err) and kappa-core/src/identity/absence.rs:16-27; AbsenceProof construction outside its own test: not_found_in(tree@2af8656, crates/)"
+    },
+    {
+     "claim": "The AKD directory runs on HardCodedAkdVRF, the akd crate's fixed-key VRF, so every deployment shares a well-known VRF key and the key-transparency privacy/uniqueness assumptions of AKD proofs do not hold in production terms.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-akd/src/lib.rs:14 (use akd::ecvrf::HardCodedAkdVRF) and :413 (let vrf = HardCodedAkdVRF {}) at 2af8656"
+    },
+    {
+     "claim": "DIDs are not the registry's key: DID support is limited to edge resolvers (did:plc via PLC directory, did:key decode) that map DIDs to key-derived anchors before ingestion; all committed state (assertions, tags, AKD labels) is keyed by anchor/facet strings, so the registry does not 'map DIDs' to anything in its authoritative state.",
+     "evidence": "C:/Users/mitch/kappa-registry-main/crates/kappa-server/src/resolvers.rs:42-101 (PlcResolver resolves did:plc to anchor) and kappa-module-identity/src/lib.rs:173-181 (AKD label = subject/facet anchor strings) at 2af8656"
+    },
+    {
+     "claim": "The spec itself imposes no normative requirements on trust registries ('Schema and APIs out of scope', 'Detailed ZK protocols and registry-ZK interactions are left to future work'), which makes the bare phrase 'viable candidate' nearly unfalsifiable; the thesis is only testable through its own definitional parenthetical, and on that definition three of four functions fail.",
+     "evidence": "https://trustoverip.github.io/dtgwg-cred-spec/ (Supporting Concepts section, fetched 2026-08-18): 'Schema and APIs out of scope for this specification'; 'Detailed ZK protocols and registry-ZK interactions are left to future work'"
+    }
+   ],
+   "absences": [
+    "not_found_in(tree@2af8656, whole tree): spec trust-registry role vocabulary - 'trust anchor', 'IDVP', 'initiator', 'VTC', 'VTN' (case-insensitive)",
+    "not_found_in(tree@2af8656, crates/): any governance/policy object or DID-to-role mapping in Merkle-committed state; the only policy type (TrustPolicy/AllowList, kappa-server/src/auth.rs) is documented as excluded from the commitment",
+    "not_found_in(tree@2af8656, crates/ production code): call to EpochRoot::with_signature (sole occurrence is the unit test at kappa-core/src/epoch.rs:387)",
+    "not_found_in(tree@2af8656, crates/): AKD publish of revocations or watermarks (sole akd publish site is assertion publish at kappa-module-identity/src/lib.rs:253)",
+    "not_found_in(tree@2af8656, crates/): construction of kappa_core::identity::AbsenceProof outside its own unit test",
+    "not_found_in(tree@2af8656, kappa-module-distribution/src/namespace.rs): Merkle sibling path or leaf bytes in the /_root/proof/{name} response body"
+   ]
+  }
+ ],
+ "judgment": {
+  "rulings": [
+   {
+    "thesis_id": "T1",
+    "verdict": "COVERED",
+    "narrowed_form": "",
+    "rationale": "Judge-verified on source: assert_double_entry verifies no signature (its own test mints with signature: vec![] at assertion.rs:227,237), imposes no reciprocity constraint (the test pairs two asserters about a shared THIRD subject, not A-about-B/B-about-A), writes two unilateral Edge records rather than one dual-signed edge, and the single epoch_advance lands only in ns_a \u2014 making the event unilateral and third-party-recorded, the inverse of 'bilateral property structural, not conventional'. The function has zero production callers while the live path is single self-signed assertion publication, and even the reference VRC dual-signature mint is explicitly 'SPEC. No implemented system mints trust-graph edges today' (universe.json:113). What remains is doc-comment intent ('bidirectional relationships'), which is not a version of the mechanism-identity thesis. Strongest attack: the reciprocity absence combined with the unilateral epoch."
+   },
+   {
+    "thesis_id": "T2",
+    "verdict": "NARROWED",
+    "narrowed_form": "Both trees adopt, without textual cross-reference in the examined scope, the same content-addressing LABEL convention \u2014 'sha256:' + hex(sha256(canonical serialization)), never trusted, always re-derived, each with a paired verify-by-recompute function \u2014 and the registry's identity anchor is one instantiation of that convention. The thesis's specific identity equation does not hold: the registry anchor content-addresses key material (one-way dCBOR hash; identity rotates with the key; key supplied out of band to verify), while the harness identity is a kappa over document content with key material and relations excluded from the preimage, its did:key signer being an invertible non-hash encoding, ephemeral and self-certifying. The 'arrived at without cross-reference' clause holds only as textual absence in scope, not as established independent genealogy.",
+    "rationale": "The refuter's reduction is real and verified: did:key in vrc.mjs:69-81 is an invertible multicodec encoding (publicKeyOf recovers the key), not a content address, and the harness kappa preimage excludes key material, so 'identity is the content address of key material' describes only the registry side. The opposite key-rotation behavior and the registry's own resolvers.rs composing did:key-decode into anchor-hash as two distinct layers defeat 'same design claim at the mechanism level'. The shared re-derived sha256-label convention with verify-by-recompute genuinely survives, so the thesis reduces rather than dies. I adopt the refuter's narrowed form essentially as stated."
+   },
+   {
+    "thesis_id": "T3",
+    "verdict": "NARROWED",
+    "narrowed_form": "'Never trust a claimed digest \u2014 recompute it before accepting' is enforced in both trees at the point of claim ADMISSION: the registry re-derives every caller-claimed digest in-store at ingest (ingest_verified/VerifiedContent, store/mod.rs:117-139 \u2014 contra the thesis's stale 'the store computes no digests, callers do' locus, which survives only in outdated CLAUDE.md prose) and gates signed-assertion acceptance behind asserter_from_signature; the auditor re-derives every discovered kappa and re-checks signed edges on every run. The equivalence stops at admission: the registry trusts stored state thereafter (blob_get_verified has zero callers; GET serves unverified bytes; anchors are flattened to and persisted as unverified Strings; the persisted Edge type carries no signature field), so 'every edge signature re-checked on every run' has no registry counterpart and the two systems share an admission-gate law, not a lifecycle-equivalent mechanism.",
+    "rationale": "The refuter's central hit is judge-verified: the store trait computes and verifies digests internally at 2af8656, directly contradicting the thesis's quoted enforcement locus, and the clone's CLAUDE.md still carries the superseded 'store does not compute digests' contract \u2014 the thesis was built on stale documentation. The verify-once-then-trust lifecycle (dead blob_get_verified, string-flattened anchors, signatureless Edge) defeats 'mechanism-level equivalence, not analogy' as stated. But a recognizable reduced form survives that is more than analogy: both systems literally refuse a claimed digest without recomputation at the acceptance boundary, so I narrow rather than cover, correcting the locus in the restatement."
+   },
+   {
+    "thesis_id": "T4",
+    "verdict": "NARROWED",
+    "narrowed_form": "Within a single co-present session both parties can produce the two signed IdentityAssertions that assert_double_entry's spec requires, and the mint operation itself (blob ingest, tags, edges, one epoch advance) makes no later use of either private key \u2014 so the MINT MOMENT alone is compatible with the amnesia protocol's ephemeral keys. The thesis holds only for that moment. It does not resolve the key-custody conflict for the registry's credential lifecycle: revocation (revocation.rs field 4, including its KeyCompromise raison d'\u00eatre) and succession (succession.rs old_signature; 'key rotation without losing ownership') require the original asserter key after the session, the asserter anchor is definitionally the hash of the burned key, and no later session can renew an expiring assertion, accrue basis across sessions, or advance the orphaned namespace chain as the same asserter. Additionally, neither co-presence nor the proverb match is machine-checkable or bound into any signed tuple, and at 2af8656 the two-signature requirement is itself spec-level, not enforced (assert_double_entry verifies nothing and has no HTTP surface), so the ceremony's security properties do not transfer to the minted credential.",
+    "rationale": "The refuter's lifecycle attack is decisive and judge-verified in part: the succession and revoke handlers perform no signature verification (lib.rs:907-910, 410-411), and the struct specs place the original asserter's signature in the post-session path, so amnesia relocates the custody conflict from the mint to revocation, renewal, and succession rather than resolving it. The gatehouse counterexample (persistent custodial keys, one-sided committed proverb) further shows the only running two-gate ceremony does not instantiate the thesis's mechanism. But the mint-moment core survived a genuine attack \u2014 both signatures really can be produced within one session and the mint never needs the keys again \u2014 so the thesis reduces to that moment. I adopt the refuter's narrowed form with the added note that the mint's two-signature requirement is currently unenforced."
+   },
+   {
+    "thesis_id": "T5",
+    "verdict": "COVERED",
+    "narrowed_form": "",
+    "rationale": "A 'second instance of the registry's bilateral countersign discipline' requires a first instance and an enforced discipline; judge verification confirms neither exists: succession_put_handler treats both signatures as optional with empty defaults and calls no crypto (lib.rs:907-910), IdentitySuccession defines no signable bytes, conformance canonizes unsigned overwrite redirecting a chain to a different successor, and the alleged prototype assert_double_entry verifies nothing and has no callers. The refuter's sharpest point is the contrast: where the registry intends signature enforcement it enforces it (assert path rejects missing signatures and verifies, lib.rs:144-167, judge-verified), so succession's total absence of verification is evidence against a discipline, not an unstated one. Succession is also one controller rotating keys, not two parties, breaking 'bilateral'. What survives is two doc-comment words ('approving'/'accepting') \u2014 documentary intent, not a reduced form of the discipline claim."
+   },
+   {
+    "thesis_id": "T6",
+    "verdict": "COVERED",
+    "narrowed_form": "",
+    "rationale": "The thesis needs all four commitments shared; the refuter defeats three and halves the fourth, with the key citation judge-verified: the kappa federation path applies pulled remote tags directly via tag_set with no endorsement gate (reconcile.rs:180) \u2014 the exact inverse of the embassy's 403+fork-as-countersign lane, killing 'refusal-to-write as a design feature' on the kappa side. Disagreement is valence-inverted (equivocation = Byzantine fault driving Degraded trust plus last-pull-wins tag clobbering, vs the embassy's braid where plurality is the goal), overlay-native mismatches in modality (optional feature-gated Veilid public DHT with plain-HTTP 127.0.0.1 default vs enforced tailnet-only), and 'absence is not failure' is anchored only in kappa's I-3 with no embassy counterpart found. One commitment holding on one side each is not a reduced form of 'the same four design commitments'; the shared-vocabulary pairing (e.g. AbsenceProof vs embassy 'absence') rides on words, not mechanisms."
+   },
+   {
+    "thesis_id": "T7",
+    "verdict": "COVERED",
+    "narrowed_form": "",
+    "rationale": "'Without semantic loss' is a universal claim and the refuter documents multiple losses on shipped code, several corroborated independently by the T10 seat: the schema-mandated bilateral two-proof structure has no slot in a single-signature assertion; the standing-check leg fails regardless of any facet convention because revocations are never published to the AKD and the shipped absence endpoint returns the literal string 'nonmembership' with no proof bytes, conflating any lookup error with absence (lib.rs:523-539, AbsenceProof dead code); the value pointer dead-ends at payloadDigest so verify_vrc's revocation and two-gate checks are unexecutable from the assertion; and the basis-rung correspondence maps 'threshold-attested' onto a gatehouse ceremony that does not exist (basis is unvalidated free text, pooling is bundle exchange not threshold issuance). Only the validity-window leg survives cleanly \u2014 a footnote, not a reduced version of the lossless-mapping thesis. The lossy-evidence-pointer reading that remains is essentially T8's territory and is ruled there."
+   },
+   {
+    "thesis_id": "T8",
+    "verdict": "NARROWED",
+    "narrowed_form": "T8 holds only as a promise-discipline HOSTING claim: kappa-registry at 2af8656 can host the AnchorRef interface with zero Trust Tasks spec changes \u2014 the gate authority anchors via POST /identity/assert with value bytes voluntarily limited to digests+tier, uses the assertion kappa as the opaque ref (dereferenceable because the OCI blob GET ignores its namespace segment), and mirrors revocation via POST /identity/revoke against the same assertion kappa with a pinned constant RevocationReason. It does not hold as an ENFORCED interface: the registry cannot enforce 'digests and tier only' (no filter/schema hook on the identity path, unlike the OCI blob path), cannot authenticate mirror marks (the shipped revoke endpoint verifies no signature and honors a caller-claimed asserter, so marks are third-party forgeable and permanent in a grow-only set with no repair route), ships no binding from a reverse-DNS namespace to a registry instance (out-of-band convention only), and the mandatory RevocationReason enum exceeds the mirror-content clause absent extra-spec pinning. 'Anchors are evidence, never authority' survives only because the Trust Tasks status endpoint remains authoritative; the kappa-hosted anchor is strictly weaker evidence than the signed-revocation model the revoke ceremony assumes.",
+    "rationale": "The core mapping genuinely survives \u2014 assertion-as-anchor, kappa-as-ref, same-registry revocation mirror, ext slot untouched, and mirror timing binding only the gate authority \u2014 so the thesis is not defeated. But the refuter's three landed attacks are real reductions, the central one judge-verified: revoke_handler at lib.rs:393-411 takes the asserter from the JSON body and never verifies the optional signature, exactly where the Trust Tasks revoke spec demands proof because unsigned revocation is 'forgeable or unattributable'. 'Satisfiable with shipped primitives' therefore means satisfiable-by-convention, not satisfiable-as-enforced-interface. I adopt the refuter's narrowed form with light tightening."
+   },
+   {
+    "thesis_id": "T9",
+    "verdict": "NARROWED",
+    "narrowed_form": "At the data-structure level only \u2014 credential content, issuer/subject edges, validity windows, bidirectional pairing, digest references, and revocation records \u2014 the DTG cred-spec types express on kappa-registry primitives with the two named gaps (VIC: no invitation primitive, re-anchorable to the present Capability/Delegation relations; VWC: no typed task-context carrier, noting taskContext is a base-structure field of ALL DTGCredentials, not VWC-specific, and Edge.metadata Option<Vec<u8>> is an untyped candidate carrier that destabilizes the count under a loose standard). The claim does NOT extend to presentation semantics: the spec's ZKP constructions (Pairwise ZKP hiding R-DIDs; Community-Anchored ZKP for DID-hiding cross-credential possession), mandated as the default presentation mode for VRC/VMC, constitute a third load-bearing gap with no registry carrier \u2014 audience.rs explicitly disclaims BBS+/ZK by design, Merkle field disclosure cannot hide the issuer without breaking signature verification, and epoch-linked double-entry publication actively correlates the two half-edges that pairwise R-DIDs exist to unlink. The r-card clause is excluded as vacuous (the spec defers it to a separate VDS specification).",
+    "rationale": "The refuter found the denied third gap and it is load-bearing: ZKP presentation is part of the spec's stated rationale for the credential shapes, and the registry not only lacks a carrier but inverts the pairwise-privacy property via single-epoch publication of both half-edges (assertion.rs:129-148, judge-verified structure). The consistency pincer \u2014 Edge.metadata could carry taskContext under the same loose standard that lets VEC/VPC ride opaque bytes, making 'exactly two' unstable in both directions \u2014 independently defeats the exact count. The data-structure mapping itself survived attack, including confirmation of the VIC gap and its re-anchor targets, so the thesis reduces cleanly rather than failing. I adopt the refuter's narrowed form."
+   },
+   {
+    "thesis_id": "T10",
+    "verdict": "NARROWED",
+    "narrowed_form": "kappa-registry at 2af8656 is a viable candidate transparency/storage SUBSTRATE beneath a DTG trust registry \u2014 real AKD membership and append-only audit proofs over subject/facet assertion labels, a Merkle proof library, hash-chained epoch roots with selective-disclosure leaf proofs, and a typed revocation record onto which a role/facet vocabulary could be layered as assertions. It is NOT a candidate implementation of the trust-registry OBJECT as the spec's parenthetical defines it: no role or issuer-policy semantics exist in committed state (the only issuer-acceptability mechanism is a reader-local, non-propagated, non-committed AllowList wired allow_all() \u2014 an architectural inversion of 'authoritative source' that must be reversed, not extended); the revocation set is unauthenticated (unverified optional signature, asserter from the body) and never enters the AKD, so ZK reads against the root would accept revoked assertions and non-revocation is unprovable; and no endpoint emits a ZK-consumable witness (persisted epoch roots carry empty signer_anchor and no signature outside a unit test; the inclusion-proof endpoint returns tag_index with zero Merkle siblings; the absence endpoint returns the literal string 'nonmembership'; the AKD runs on HardCodedAkdVRF).",
+    "rationale": "The refuter correctly refused the near-unfalsifiable bare phrase 'viable candidate' and tested the thesis on its own definitional parenthetical, where three of four functions fail on source: no DID-to-role vocabulary anywhere (only cluster Voter/Learner roles), issuer acceptability deliberately excluded from committed state, and revocation both unauthenticated (judge-verified at lib.rs:393-411) and invisible to the proof machinery. The ZK-readability leg fails on the witness gap (unsigned persisted roots, siblingless proof endpoint, string-literal absence response \u2014 the last corroborated independently by the T7 seat). What survives is the substrate claim \u2014 genuine AKD/Merkle/epoch primitives a trust registry could be built ON \u2014 which is a real but strictly reduced scope. I adopt the refuter's narrowed form."
+   }
+  ],
+  "enforcement_check": "Enforced. Spread: 4 COVERED (T1, T5, T6, T7), 6 NARROWED (T2, T3, T4, T8, T9, T10), 0 SURVIVES \u2014 not an all-SURVIVES failure. Zero SURVIVES is the honest outcome here, not over-enforcement: every refuter produced at least one real, source-anchored reduction, and my independent spot-checks against the clone at 2af8656 confirmed the load-bearing citations (assert_double_entry verification-free with unilateral epoch and shared-third-subject test; in-store digest computation contradicting the stale CLAUDE.md store contract; unverified revoke/succession signatures against a genuinely verifying assert path; reconcile's direct tag_set application; verifyEdge's counterparty-unbound single-signature mint). The strongest thesis material survived only inside narrowed scopes \u2014 T4's mint-moment amnesia compatibility and T9's data-structure-level expression both withstood direct attack. I did not read the prover's tree."
+ }
+}

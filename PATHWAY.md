@@ -45,11 +45,15 @@ orientation, not citation. F-numbers are stable.
   over fields 0-6 (`identity/assertion.rs:1-53`). FROST threshold
   crypto is present to back the top rung (`crypto/frost.rs`; presence
   verified, signing flow unexercised by this lane - OPEN).
-- **F4** `assert_double_entry` is the **atomic bilateral mint**
-  (assertion.rs:75-134+): A-about-B and B-about-A assertions, edges both
-  directions, ONE epoch advance. This implements the agentprivacy VRC
-  edge rule ("only the counterparty's signature mints it") which is
-  spec-only on the agentprivacy side. Strongest single overlap.
+- **F4** (CORRECTED by run 02 - the original claim was COVERED)
+  `assert_double_entry` (assertion.rs:82-151) is the **double-entry
+  recording shape, without a gate**: two assertions stored and edged,
+  one epoch advance in the first asserter's namespace. It verifies
+  neither signature (its test mints with empty signatures), constrains
+  no reciprocity, has no transaction wrapper and no production caller.
+  It does NOT implement the VRC edge rule; the bilateral mint is
+  shipped on neither side, and the gap is the lane's central
+  contribution surface (note 02 v2 section 3).
 - **F5** `DelegationScope` (namespaces, operations, expiry,
   delegation_depth) with strictly-decreasing depth enforced at edge
   creation (`types.rs:350-373`,
@@ -94,6 +98,30 @@ Added by fleet run 01 (2026-08-17, fleet/runs/RUN_01_REPORT.md):
   string on both sides. The dCBOR/JSON divergence applies only to
   registry-native structured records - the cross-canonicalization
   bridge is partly free.
+
+Added by fleet run 02 (2026-08-18, fleet/runs/RUN_02_REPORT.md - the
+refuter fleet; verdicts assigned by the First Person, 0 SURVIVES /
+6 NARROWED / 4 COVERED):
+
+- **F15** The registry's signing discipline is enforced on exactly one
+  path: assertion publish (rejects a missing signature, verifies via
+  `asserter_from_signature`, lib.rs:144-167). The revoke and
+  succession handlers verify nothing (signatures optional, empty
+  defaults), `IdentitySuccession` defines no signable bytes, and
+  conformance canonizes unsigned succession overwrite. Contribution
+  candidates: mirror the assert path's check into both handlers.
+- **F16** Upstream's CLAUDE.md store contract ("the store does not
+  compute digests") is STALE at 2af8656: `ingest_verified` re-derives
+  every caller-claimed digest in-store (store/mod.rs:117-139). The
+  registry is stronger at the admission boundary than its own docs
+  say; after admission it trusts stored state (`blob_get_verified` has
+  zero callers).
+- **F17** Revocations never publish into the AKD (the only akd.publish
+  site covers assertion publishes), the absence handler's negative
+  branch returns a string literal and conflates lookup errors with
+  absence, `AbsenceProof` is constructed nowhere outside its test, and
+  the AKD runs on the fixed-key HardCodedAkdVRF - the standing-check
+  story needs four small pieces of upstream work before it is real.
 
 ## 2. The upstream contract (non-negotiable when converting for PR)
 
@@ -140,11 +168,15 @@ may stage nothing outward; commits are triggered by Mitch.
 3. On maintainer reply: convert accepted notes to a draft PR from an
    `agent/` branch; file F9 fixes as separate small PRs. [agent work,
    PR = DOOR]
-4. Notes 03-05 (countersigning / federation / admission gating) DRAFTED
-   2026-08-18, folding fleet run 01 findings (re-verified against the
-   clone before reuse). Remaining note work: 06 (the DTG cred spec
-   mapping, seeded in CONNECTIONS section 11) and the
-   cross-canonicalization bridge note (blob-layer coincidence, F14).
-5. The pilot (note 02 section 6): one registry instance, one real
-   credential class minted via `assert_double_entry`. Design exists;
-   run when Mitch calls it.
+4. Notes 03-06 (countersigning / federation / admission gating / the
+   DTG cred spec mapping) DRAFTED 2026-08-18, folding fleet run 01
+   findings (re-verified against the clone before reuse). Remaining
+   note work: the cross-canonicalization bridge note (blob-layer
+   coincidence, F14).
+5. Fleet run 02 (the refuter fleet over theses T1-T10) DESIGNED
+   (fleet/runs/RUN_DESIGN_02.md) and EXECUTED 2026-08-18; verdicts are
+   candidates awaiting the First Person's assignment (see
+   fleet/runs/RUN_02_REPORT.md when present).
+6. The pilot (note 02 section 6, typed by note 06): one registry
+   instance, one real credential class minted via
+   `assert_double_entry`. Design exists; run when Mitch calls it.

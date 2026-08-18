@@ -29,15 +29,26 @@ formations - and reading your identity layer, I found we have been
 walking the same path from opposite ends. The things I would call our
 shared proverb, each verified at file and line in the notes:
 
-- an identity anchor is a kappa of key material - which is exactly the
-  did:cid claim my stack makes ("identity is a content address");
+- an identity anchor is a kappa of key material - and my stack lives
+  on the same label convention ("sha256:" + hex over canonical bytes,
+  never trusted, always re-derived, verify-by-recompute on both
+  sides); your anchor and my kappa-labels are two instantiations of
+  one convention, addressing different objects (your keys, my
+  documents) - I state it at that precision because I checked;
 - your AsserterAnchor can only be constructed through signature
-  verification - my Law L5, "a kappa is never trusted, only
-  re-derived", enforced in your type system;
-- assert_double_entry is the atomic bilateral mint - "A about B" and
-  "B about A" under one epoch advance. My trust-graph spec has exactly
-  this rule ("only the counterparty's signature mints the edge") and
-  never built it. You built it.
+  verification - the same admission-boundary law my auditor enforces
+  ("a kappa is never trusted, only re-derived"); and your store now
+  re-derives every claimed digest in-store, which is stronger than
+  your own CLAUDE.md still says;
+- assert_double_entry is the double-entry shape my trust-graph spec
+  calls for - and here is the part my own adversarial review pass
+  caught before I wrote to you: NEITHER of us has built the bilateral
+  mint. Your function records a pair without verifying signatures or
+  requiring reciprocity (its own test mints with empty signatures)
+  and has no callers yet; my spec has the consent rule ("only the
+  counterparty's signature mints the edge") and no mint. Same gap,
+  reached from opposite ends - a better reason to talk than the
+  overlap I first thought I had found.
 - we both call the address kappa - and on my side that is not parallel
   invention: my shipped instruments tag the kappa-label "a UOR-ADDR
   content address; the sha256 axis is canon upstream". The name comes
@@ -65,28 +76,37 @@ offers if useful: the README's docs/kappa-registry.md link currently
 resolves nowhere public, and the tree has no LICENSE files despite the
 MIT OR Apache-2.0 line - happy to PR either.
 
-Reading the identity and federation layers closely also surfaced three
-slightly larger offers, each just completing a seam your code already
-defines (the notes develop all three - take or leave any):
+Reading the identity and federation layers closely - and then running
+a hostile refuter fleet against my own conclusions before contacting
+you (both run reports are in the repo; the second one defeated my
+original headline claim, which is why the mint bullet above reads the
+way it does) - surfaced concrete offers, each completing a seam your
+code already defines (take or leave any):
 
+- a gated caller for assert_double_entry: verify both signatures via
+  asserter_from_signature, require the pair to be reciprocal, cover
+  both asserters' namespaces - the shape is there, the gate is not,
+  and the gate is exactly what my credential use case needs;
+- signature verification on the revoke and succession paths, mirroring
+  the check your assert path already enforces (both handlers currently
+  accept absent signatures; IdentitySuccession would also need its
+  signable bytes defined);
 - wiring the existing merkle_proof into the /_root/proof/{name}
   response, so tag inclusion under a namespace root verifies at the
   wire (the primitive is shipped and tested in kappa-core; the
   endpoint currently returns index metadata without the path);
 - emitting AbsenceProof.proof_bytes on the absence endpoint's negative
-  branch (the struct defines the proof; the handler currently answers
-  with a "nonmembership" literal) - absence proofs are load-bearing
-  for the standing checks my credential use case needs;
+  branch, and distinguishing lookup errors from true absence (the
+  struct defines the proof; the handler currently answers with a
+  "nonmembership" literal on any Err) - absence proofs are
+  load-bearing for the standing checks my credential use case needs;
 - an HTTP PeerProbe implementation against your existing /_root
   endpoints, sitting parallel to the Veilid adapter on seam S6 - the
   one missing adapter between a small overlay-network deployment and
-  working federation probing.
-
-And one pointer request rather than an offer: where on the assertion
-write path is signature verification exercised for the two assertions
-assert_double_entry ingests? The closed-constructor discipline makes
-the design intent clear; I would rather ask than guess before the
-pilot leans on it.
+  working federation probing;
+- one docs fix: CLAUDE.md's store contract ("the store does not
+  compute digests") predates ingest_verified - the code is stronger
+  than the doc now says.
 
 House rules noted from AGENTS.md (conventional commits, no AI
 attribution trailers, ASCII, under 500 lines) - anything that folds in

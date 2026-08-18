@@ -1,12 +1,13 @@
 # Federation of community graphs: posture and protocol
 
-Status: draft v1, 2026-08-18. Note 04 of the series (see README).
-Source-verified against UOR-Foundation/kappa-registry at commit 2af8656.
-Tiers as in note 01: VERIFIED / REPORTED / OPEN. This note also upgrades
-note 02 section 4's federation citations, which were filed at
-[REPORTED: README], to file-level VERIFIED. Fleet run 01
-(fleet/runs/RUN_01_REPORT.md, seat 7) supplied candidate findings; every
-upstream claim repeated here was re-verified against source this session.
+Status: draft v2, 2026-08-18 (v1 same day; v2 folds the refuter-fleet
+corrections of RUN_02_REPORT.md T6, which DEFEATED the v1 thesis that
+the two systems share four design commitments - section 4 is rewritten
+as the asymmetric comparison the evidence supports). Source-verified
+against UOR-Foundation/kappa-registry at commit 2af8656. Tiers as in
+note 01: VERIFIED / REPORTED / OPEN. This note also upgrades note 02
+section 4's federation citations, which were filed at
+[REPORTED: README], to file-level VERIFIED.
 
 One sourcing caveat up front: the agentprivacy side of this note is an
 operating posture (the "embassy network" - community hosts on small
@@ -21,9 +22,12 @@ level only. The upstream side is fully public and file-cited.
 Two community registries exist. How do they relate - and what happens when
 they disagree, when one is unreachable, or when one stands alone? This
 note compares a running federation POSTURE (the embassy network) with
-kappa-registry's shipped federation PROTOCOL, and finds the same design
-commitments made twice: absence tolerated, disagreement preserved,
-refusal-to-write as a feature, overlay-network-native deployment.
+kappa-registry's shipped federation PROTOCOL. The v1 draft claimed the
+same four design commitments made twice; the refuter fleet defeated
+that (section 4 carries the corrected comparison). What survives is
+one genuine rhyme at the absence layer, three honest DIVERGENCES - and
+the divergences, not the rhyme, turn out to name the contribution
+seams.
 
 ## 2. The registry's federation machinery, now file-verified
 
@@ -79,31 +83,50 @@ level the record supports:
   designed and armed but not yet exercised. The posture is running; the
   attestation lane is open work.
 
-## 4. The convergences
+## 4. The comparison, corrected (v2 - RUN_02_REPORT.md T6)
 
-1. **The unsigned probe, and its upgrade.** The embassy tooling already
-   probes peers by hand: enumerate overlay peers, fetch each one's site
-   map, report reachability and page count [VERIFIED-local, operator
-   script]. That is a reachability probe with no attestation. `probe_peer`
-   is the same primitive upgraded: fetch not a sitemap but a SIGNED epoch
-   root, verify, and detect equivocation - "a new epoch root appeared" as
-   a verified event rather than an observed one. Note 02's federation
-   story becomes concrete here: an embassy running a registry instance
-   turns its notification lane into signed epoch probing.
-2. **Disagreement as data.** The embassy design keeps conflicting
-   accounts side by side ("views braided, never merged") rather than
-   forcing resolution [VERIFIED-local, design pages].
-   `ProbeResult::Equivocation` is the protocol form of the same
-   commitment: both roots returned, neither discarded.
-3. **Standalone is valid.** The embassy posture treats an unfederated,
-   unreachable, or solitary node as a normal state. TrustPosition encodes
-   exactly this (I-3). Both sides refuse to let missing evidence
-   masquerade as negative evidence - the same rule note 01 section 3.4
-   found at the trust-state layer.
-4. **Overlay-native is native.** kappa-transport-veilid proves federation
-   over a private overlay is upstream's own shipped shape, not a stretch
-   the embassy deployment would impose. A tailnet is a second overlay of
-   the same kind.
+The v1 draft claimed four shared commitments. The refuter defeated
+three of the four pairings on source; the honest table:
+
+1. **The unsigned probe, and its upgrade - SURVIVES as a design
+   direction.** The embassy tooling already probes peers by hand:
+   enumerate overlay peers, fetch each one's site map, report
+   reachability [VERIFIED-local, operator script]. `probe_peer` is the
+   same primitive upgraded: fetch a SIGNED epoch root, verify, detect
+   equivocation. This was never a shared-commitment claim, and it
+   stands.
+2. **Refusal-to-write: a DIVERGENCE, and the sharpest one.** The
+   embassy refuses direct writes (403; endorsement travels as a fork
+   on the endorser's side). kappa-registry's federation path does the
+   OPPOSITE [VERIFIED]: reconciliation applies pulled remote tags
+   directly into the local store with no endorsement gate
+   (kappa-transport-veilid reconcile path, tag_set on pulled tags),
+   and divergent local tags are overwritten last-pull-wins. An
+   embassy-postured deployment would need an endorsement gate on the
+   reconcile path - pulled state lands as PROPOSED until locally
+   countersigned. That gate is this note's second contribution seam,
+   alongside the HTTP PeerProbe.
+3. **Disagreement: valence-INVERTED, not shared.** [VERIFIED]
+   `ProbeResult::Equivocation` preserves both roots - but as a
+   detected Byzantine FAULT ("that is equivocation -- a Byzantine
+   fault", probe.rs) feeding a Degraded trust state; convergence is
+   the goal. The embassy braid keeps disagreement permanently as the
+   desired steady state. Both record the conflict; they want opposite
+   futures for it. The v1 pairing rode on the word "preserved".
+4. **Absence-tolerance: real, but anchored on ONE side.** [VERIFIED]
+   kappa's I-3 is explicit (Standalone is valid; no Unreachable
+   variant in DegradeReason). The refuter found no matching design
+   statement in the embassy records
+   (not_found_in(embassy design pages + chronicle, any
+   absence-is-not-failure commitment)) - the embassy PRACTICE tolerates
+   absence, but the commitment is written down only upstream. Filed at
+   the strength the record supports.
+5. **Overlay-native: a modality mismatch.** [VERIFIED] The embassy
+   enforces private-overlay-ONLY exposure; kappa's default is plain
+   HTTP on loopback, the overlay transport is optional and
+   feature-gated (NoOpTransport by default), and Veilid is a public
+   anonymizing DHT, not a private membership overlay. Upstream shows
+   overlay federation is POSSIBLE, not that the posture matches.
 
 ## 5. The deployment shape, and the one missing adapter
 
@@ -146,13 +169,22 @@ claim about auditing a peer's history rather than its present.
 3. Veilid aside, is there a recommended posture for federation across a
    membership boundary - two communities that reconcile some namespaces
    and refuse others?
+4. Is an endorsement gate on the reconcile path in scope - pulled
+   remote tags landing as proposed-until-locally-accepted rather than
+   applied directly via tag_set? At 2af8656 reconciliation
+   auto-applies and overwrites divergent local tags last-pull-wins,
+   which fits a single trust domain; a cross-community deployment
+   would want the gate.
 
 ## 7. What this note does not claim
 
 - No claim that the embassy network runs kappa-registry today, or that
-  any reconciliation between instances has been exercised. The posture
+  any reconciliation between instances has been exercised. The
   comparison is design-level; the deployment recipe in section 5 is
   untested as written [OPEN].
+- No longer claimed (v2): that the two systems share four design
+  commitments. Section 4 carries the corrected, mostly-divergent
+  comparison, and the divergences are offered as seams, not smoothed.
 - No claim that the fork-as-countersign lane has been exercised; it is
   armed, not demonstrated (section 3).
 - Absence claims are scoped: not_found_in(kappa-registry@2af8656,

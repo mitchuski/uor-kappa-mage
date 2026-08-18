@@ -1,14 +1,15 @@
 # Countersigning ceremonies: how two signatures come to exist
 
-Status: draft v1, 2026-08-18. Note 03 of the series (see README). Companion
-to trust-credential-registry-note.md (note 02), which establishes
-`assert_double_entry` as the atomic bilateral mint. Source-verified against
-UOR-Foundation/kappa-registry at commit 2af8656. Tiers as in note 01:
-VERIFIED (read in the cited source at the cited commit), REPORTED (from a
-README, chronicle, or record not independently executed), OPEN (a question
-this note does not settle). Fleet run 01 (fleet/runs/RUN_01_REPORT.md)
-supplied candidate findings; every claim repeated here was re-verified
-against source this session.
+Status: draft v2, 2026-08-18 (v1 same day; v2 folds the refuter-fleet
+corrections of fleet/runs/RUN_02_REPORT.md - sections 2.1, 2.3, and 3.1
+carry them at the prominence of the original claims). Companion to
+trust-credential-registry-note.md (note 02), whose v2 establishes
+`assert_double_entry` as a double-entry RECORDING primitive without a
+consent gate - the correction reshapes this note too. Source-verified
+against UOR-Foundation/kappa-registry at commit 2af8656. Tiers as in
+note 01: VERIFIED (read in the cited source at the cited commit),
+REPORTED (from a README, chronicle, or record not independently
+executed), OPEN (a question this note does not settle).
 
 ## 1. The question
 
@@ -19,29 +20,38 @@ signatures come to exist at all. A bilateral mint consumes two signed
 claims; something upstream of the registry must produce them, and how that
 happens determines what the credential is worth.
 
-The comparison: kappa-registry ships countersigning MECHANICS at three
-distinct layers; the agentprivacy stack ships worked countersigning
-CEREMONIES at three matching layers. Neither side has to bend.
+The comparison, in its v2 (run-02-corrected) form: kappa-registry
+ships countersigning SHAPES at three distinct layers - each with its
+enforcement still open (the double-entry record is ungated, the
+succession pair unverified, the FROST flow unexercised); the
+agentprivacy stack ships worked countersigning CEREMONY DESIGNS at
+three matching layers - each with its mint still unbuilt. Neither side
+has to bend; both sides have the same one piece left to build, and
+knowing precisely which piece is what this note is for.
 
 ## 2. The registry's three countersign layers
 
-### 2.1 The bilateral mint, and where its dual-signedness is checked
+### 2.1 The double-entry record, and the gate it does not have
 
-[VERIFIED] `assert_double_entry` (kappa-core/src/identity/assertion.rs:75-150)
-takes two `IdentityAssertion` values, each of which carries its own
-signature over fields 0-6 (assertion.rs:36-53). The atomicity claim of note
-02 stands.
+REVISED in v2: the refuter fleet answered the question v1 left open,
+and the answer defeats the v1 framing (RUN_02_REPORT.md, T1). What v1
+called "a tracing gap on this lane's side" is not a gap in the trace -
+it is an absence in the code: `assert_double_entry`
+(assertion.rs:82-151) verifies neither signature (its own unit test
+mints with `signature: vec![]` on both assertions), constrains no
+reciprocity between the pair, advances only the first asserter's epoch
+chain, and has no production caller or HTTP surface at 2af8656. The
+atomicity claim of note 02 v1 does not stand either (six sequential
+store calls, no transaction wrapper). Note 02 v2 section 3 carries the
+full correction.
 
-[OPEN - a tracing gap on this lane's side] The closed-constructor
-discipline (F2) means a well-formed `AsserterAnchor` can only exist
-downstream of a verified signature, so the design intent is clear. What
-this lane has not yet traced end to end at 2af8656 is where on the HTTP
-assertion path that verification is exercised for the two assertions
-`assert_double_entry` ingests - the function itself composes ingest,
-tagging, edge_put in both directions, and one epoch_advance, and
-delegates verification to its callers. Before the pilot leans on
-"dual-signed" as a security property, the lane owes itself that walk; a
-pointer from the maintainers would shortcut it (section 6).
+For THIS note the consequence is sharp and useful: the ceremony layer
+this note describes is not decoration above a shipped mint - it is
+where the missing gate would live. A gated caller (verify both
+signatures via `asserter_from_signature`, enforce that the pair is
+reciprocal, cover both namespaces) is exactly the piece the ceremony
+designs of section 3 need on the registry side, and it is small,
+well-defined work.
 
 ### 2.2 Threshold countersigning: FROST
 
@@ -54,16 +64,37 @@ frost-secp256k1 3.0.0 in the dependency list, CLAUDE.md), backing the
 countersignature on an admission credential is expressible, not yet
 demonstrated.
 
-### 2.3 Countersigned key rotation: IdentitySuccession
+### 2.3 Key rotation: two signature fields, no countersign yet
 
-[VERIFIED] `IdentitySuccession` (kappa-core/src/identity/succession.rs:10-33)
-is itself a bilateral countersign: field 4 is `old_signature` ("old
-anchor's signature approving the succession") and field 5 is
-`new_signature` ("new anchor's signature accepting the succession"). Key
-rotation is not a unilateral declaration; continuity is minted by two
-signatures, the same discipline as the double-entry mint applied to the
-identity lifecycle. This is a second instance of the F4 pattern, found by
-fleet run 01 and re-verified here.
+REVISED in v2: the v1 draft called `IdentitySuccession` "itself a
+bilateral countersign" and a second instance of the double-entry
+discipline. The refuter fleet defeated that reading
+(RUN_02_REPORT.md, T5), and the corrected state at 2af8656 is:
+
+- The struct DOES declare two signature fields with countersign
+  semantics in its doc comments - field 4 `old_signature` ("approving")
+  and field 5 `new_signature` ("accepting")
+  (succession.rs:10-33) [VERIFIED]. That documentary intent is real
+  and worth citing.
+- Nothing enforces it: the succession handler treats both signatures
+  as optional with empty defaults and calls no cryptography; the
+  struct defines no signable bytes (unlike IdentityAssertion, which
+  specifies exactly which bytes its signature covers); and the
+  conformance suite canonizes an UNSIGNED overwrite that re-points an
+  existing succession chain to a different successor [VERIFIED,
+  run-02 evidence at lib.rs succession handler + conformance
+  identity_substrate tests].
+- The contrast is itself informative: where the registry intends
+  signature enforcement, it enforces it (the assert path rejects a
+  missing signature and verifies it). Succession's total absence of
+  verification therefore reads as not-yet-built, and "succession is
+  one controller rotating keys" - not two parties - so "bilateral"
+  was this lane's word, not the code's.
+
+What survives for the ceremony story: the declared approve/accept
+shape is a natural place for a countersign discipline to land, and
+wiring verification into it is the same class of small contribution as
+the gate of section 2.1. Filed as a maintainer question (section 6).
 
 A third, distinct layer for completeness: `EpochWitness` / `WitnessReceipt`
 (kappa-core/src/witness.rs) lets an EXTERNAL party countersign registry
@@ -88,16 +119,43 @@ compress, the match gates, and only then do both sign.
 Why this matters to the registry: the harness identity model uses ephemeral
 keys ("the signature outlives the key" - note 01 section 3.1), which
 removes long-lived key custody but seems to conflict with a mint that needs
-two live signatures. The co-present rite is the resolution: both signatures
-exist WITHIN one session, so no signing key need outlive it
-[VERIFIED, SEATS.md: "because the rite is co-present, no signing key need
-outlive its session"]. The registry mint call slots INTO the already
-specified ceremony - `assert_double_entry` is called once, inside the rite,
-at the moment both signed assertions exist. The corpus even reserves a
+two live signatures. The co-present rite resolves this FOR THE MINT
+MOMENT: both signatures exist within one session, so no signing key need
+outlive it [VERIFIED, SEATS.md: "because the rite is co-present, no
+signing key need outlive its session"], and the recording call itself
+makes no later use of either private key. The corpus even reserves a
 designated home for the rite (a bilateral-witness ceremony slot with the
 sovereignty semantics a witness must not transfer, universe/FLEET.md
 determined-vacancies table); that detail is corpus-internal and carried
 here only to show the ceremony design is worked, not sketched.
+
+NARROWED in v2 (RUN_02_REPORT.md, T4) - the resolution does not extend
+past the mint moment, and saying so is load-bearing:
+
+- The registry's credential LIFECYCLE needs the original asserter key
+  after the session: revocation carries the asserter's own signature
+  (field 4, with KeyCompromise among its reasons - the one case
+  ephemeral keys make unrecoverable), succession needs the old
+  anchor's approval, expiring assertions cannot be renewed by the same
+  asserter, and basis cannot accrue to one identity across sessions,
+  because each session's fresh key yields a different anchor. Amnesia
+  relocates the custody question to the lifecycle; it does not answer
+  it.
+- Neither co-presence nor the proverb match is machine-checkable as
+  specified: the signed assertion tuple carries no session nonce or
+  channel binding, so a co-present pair is byte-indistinguishable from
+  two relayed signatures, and no proverb match function exists in the
+  harness sources - the rite's security properties do not yet transfer
+  into the minted record.
+- The one running two-gate ceremony (the KY-A gate, section 3.2) uses
+  persistent custodial keys and post-session supervisor revocation -
+  practice currently sides with custody, not amnesia.
+
+The honest composition: co-present signing solves mint-moment custody;
+succession (once enforced, section 2.3) is the candidate mechanism for
+lifecycle continuity across ephemeral sessions; and binding the
+ceremony into the signed bytes (a session identifier in the value or
+facet) is open design work [OPEN].
 
 ### 3.2 A running bilateral producer: the KY-A admission gate
 
@@ -212,23 +270,31 @@ divergence is part of the register this note series carries.
 production: mint_artefact.mjs (dual-agent-harness tools/) stamps every
 sealed artefact with edge drafts and the note "A validated round PROPOSES
 an edge; only a signature MINTS it." The proposal half of the pipeline
-runs; the countersign-and-mint half is exactly what sections 2-3 describe.
-The gap between the two systems is one step wide: a sealed proposal, a
-co-present ceremony, one `assert_double_entry` call.
+runs. v2 correction to the distance estimate: the remaining gap is not
+"one assert_double_entry call" - it is the GATE that call lacks
+(section 2.1): verify both signatures, enforce reciprocity, bind the
+ceremony, then record via the double-entry shape. Still small; now
+honestly measured.
 
 ## 6. Questions for kappa-registry maintainers
 
-1. A pointer request: where on the assertion write path is signature
-   verification exercised for the two assertions `assert_double_entry`
-   ingests (assertion.rs:75-150 delegates it to its callers)? The
-   closed-constructor discipline (F2) makes the design intent clear; the
-   lane has simply not traced the HTTP path end to end and would rather
-   ask than guess.
+1. Is a GATED double-entry route in scope - an HTTP surface (or a
+   caller convention) above `assert_double_entry` that verifies both
+   signatures via `asserter_from_signature`, requires the pair to be
+   reciprocal, and covers both asserters' namespaces? At 2af8656 the
+   function verifies nothing, has no route, and its test mints with
+   empty signatures; the lane would prepare the gated caller as a
+   contribution if the design intent points that way.
 2. Is there a worked example or test of the FROST signing flow producing a
    "threshold-attested" assertion end to end? The lane would exercise it
    in a pilot if so.
-3. Is `IdentitySuccession`'s bilateral shape (approve + accept) a
-   deliberate design commitment we can cite as such?
+3. Is `IdentitySuccession`'s approve/accept signature pair intended to
+   be enforced? The struct declares countersign semantics, but the
+   handler verifies neither signature, no signable bytes are defined,
+   and conformance accepts an unsigned overwrite that re-points a
+   chain - if enforcement is planned, the lane would prepare the
+   signable-bytes definition and handler check in the same style as
+   the assert path's.
 
 ## 7. What this note does not claim
 
@@ -236,9 +302,11 @@ co-present ceremony, one `assert_double_entry` call.
   ceremony designs, nor that kappa-registry should adopt either. The claim
   is complementarity: ceremony designs exist that produce exactly the
   inputs the registry's mint consumes.
-- No security claim about `assert_double_entry` in either direction -
-  the lane has not finished tracing the verification path and says so
-  rather than assuming (section 2.1).
+- No security claim that `assert_double_entry` or the succession path
+  is broken - both are honestly pre-enforcement at 2af8656 (no route
+  exposes the former; the latter's checks are unbuilt), and this note
+  reads those absences as not-yet-built seams, offered as contribution
+  candidates (sections 2.1, 2.3, 6).
 - Absence claims are scoped: not_found_in(kappa-registry@2af8656,
   assertion.rs:75-150) for in-function signature verification;
   not_found_in(kappa-registry@2af8656, crates/) for any invitation or

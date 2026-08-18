@@ -128,7 +128,9 @@ next: run 02, a refuter fleet over the convergence theses themselves
 ("is assert_double_entry really the VRC bilateral mint, or a surface
 resemblance?"), one refuter per thesis defaulting to coverage, judge
 verdicts SURVIVES / NARROWED / COVERED as candidates for the First
-Person's assignment. Designed on demand; waiting on the door.
+Person's assignment. DESIGNED AND EXECUTED 2026-08-18 on the First
+Person's word: runs/RUN_DESIGN_02.md (ten theses T1-T10 over notes
+01-06), report at runs/RUN_02_REPORT.md.
 
 ## 6. One boundary the corpus insists on
 
@@ -141,7 +143,7 @@ that this repo's citations resolve is AUDITOR work - a script could
 walk every F-claim against the clone. Verifying that the convergence
 THESIS survives hostile reading - "is assert_double_entry really the
 VRC bilateral mint, or a surface resemblance?" - is HARNESS work, and
-that is what the refuter fleet in run 01 exists to test.
+that is what the refuter fleet of run 02 exists to test.
 
 ## 7. Seat equipment: personas and skill sets for research folding
 
