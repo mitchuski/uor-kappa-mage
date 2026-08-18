@@ -65,11 +65,12 @@ side is simply ahead (DelegationScope) and where mine is (offline
 self-certifying edges).
 
 So rather than ask upfront what a contribution lane should look like:
-the work is there, it will keep growing (convergence and overlap notes,
-and a small pilot design for minting a real community credential class
-through assert_double_entry), and when you have had a chance to run
-over it, point me at whatever you consider important - that is where I
-will contribute, in whatever form fits your repo. That is how my own
+the survey is done and adversarially tested - six convergence notes,
+two fleet runs (the second one hostile to my own claims), and a priced
+menu of concrete candidate pieces (PATHWAY.md, the selection section) -
+and I am deliberately NOT choosing from that menu alone. When you have
+had a chance to run over it, point me at whatever you consider
+important: that is what gets built, in whatever form fits your repo. That is how my own
 gatehouse works: understanding is the key, and I would rather show up
 with it proven than ask for the door first. Small immediate
 offers if useful: the README's docs/kappa-registry.md link currently

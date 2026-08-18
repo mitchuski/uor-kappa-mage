@@ -46,7 +46,7 @@ lands on what the maintainers decide is important.
 
 - `PATHWAY.md` - START HERE if you are an agent: boot order, findings
   index F1-F17, the upstream contract, the fold plan, the doors, the
-  next-actions ladder.
+  survey closure and the selection menu (sections 5-6).
 - `CONNECTIONS.md` - nine mappings from the agentprivacy / trust-graph
   stack (VRC, KY-A, DTG acceptance flow, Trust Tasks, hearthold,
   embassies, the Programme, the harness) to this mission.
@@ -86,7 +86,7 @@ lands on what the maintainers decide is important.
   types on registry primitives, type by type, with the corrections the
   candidate table needed and the gaps stated in place.
 
-## The note series (convergence and overlap, planned)
+## The note series (the survey - COMPLETE, all six refuter-tested)
 
 - 01 identity + delegation - DRAFTED
 - 02 credentials + trust graph formation - DRAFTED (the mission note)
@@ -133,3 +133,10 @@ not send.
 - 2026-08-18: notes 03-05 drafted (upstream clone re-confirmed at
   2af8656; fleet run 01 findings re-verified against source before
   reuse). Nothing posted.
+- 2026-08-18 (later): note 06 drafted; fleet run 02 (the refuter
+  fleet) executed - 0 SURVIVES / 6 NARROWED / 4 COVERED, all notes
+  corrected to v2 at full prominence. THE SURVEY PHASE IS CLOSED:
+  the total addressable convergence space is mapped, refuted, and
+  priced (CONNECTIONS.md carries the map and its disclaimer). What
+  follows is selection - PATHWAY.md sections 5-6 - not more breadth.
+  Nothing posted.

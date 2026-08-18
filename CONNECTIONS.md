@@ -7,6 +7,70 @@ onto that mission: what it contributes, what it gains, and what could
 fold upstream. Each connection names its home repo so an agent can walk
 to the source.
 
+**What this file is - a disclaimer that governs how to read it.** This
+map is the output of a research-fleet RUNTIME run over the whole
+agentprivacy corpus. Its job was to work out the TOTAL ADDRESSABLE
+SPACE of convergence between that corpus and kappa-registry: breadth
+first, every plausible linkage surfaced, then adversarially tested
+(runs 01 and 02 below). It is therefore deliberately WIDER than any
+contribution should ever be. A section appearing here is a candidate,
+not a commitment, and the map being wide is not the work being
+unfinished - the width WAS the work, and it is done. The phase that
+follows is honing: choosing the few linkages that make most sense to
+actually build, ruled by the First Person against the maintainer's
+read and the mission sentence. That selection lives in PATHWAY.md
+sections 5-6; this file stays the survey it was built to be.
+
+**How the map flows - one arc through the stack.** The twelve sections
+are not a pile; they walk the mission in order:
+
+- **the ground** (section 0): the shared UOR substrate both bodies of
+  work stand on - why this lane exists at all;
+- **the credential object** (sections 1-2): the holon/VRC layer and
+  the trust-graph spec - what a credential IS (content-addressed
+  identity, signed edges) and the bilateral gate still to build;
+- **the ceremonies that earn it** (sections 3-5): the KY-A admission
+  gate, the DTG acceptance flow, the Trust Tasks spec family - where
+  credentials come from, and the human doors that stay outside any
+  registry;
+- **its lifecycle and travel** (sections 6-7): hearthold identity
+  (binding, succession) and the embassy federation posture - how a
+  credential persists, rotates, and crosses community boundaries;
+- **the verification method** (sections 8-9): the Programme pipeline
+  and the harness constitution - the discipline that produced these
+  notes and would verify any pilot;
+- **the public face** (section 10): the /star instruments - where
+  minted trust state would render;
+- **the vocabulary and the equipment** (sections 11-12): the DTG cred
+  spec type system and the published skills family - the names the
+  credentials take, and the loadable knowledge that lets any agent
+  (including upstream's) read this stack.
+
+Ground, object, ceremony, lifecycle, verification, rendering,
+vocabulary, equipment: one arc, and the registry is the missing middle
+it converges on.
+
+**Walkable homes (public).** Where a section's source is public, walk
+to it:
+
+| Work | Home |
+|---|---|
+| holon/VRC layer, trust-graph spec, harness constitution (1, 2, 9) | github.com/mitchuski/agentprivacy-harness |
+| KY-A admission gate (3) | github.com/mitchuski/kyra_gatehouse |
+| DTG acceptance registry (4) | github.com/mitchuski/dtgwg-zkp-mage |
+| Trust Tasks spec family (5) | github.com/trustoverip/dtgwg-trust-tasks-tf |
+| hearthold seat (6) | github.com/mitchuski/hearthold_mage |
+| /star instruments (10) | github.com/mitchuski/star + github.com/mitchuski/soulbis (live at soulbis.com) |
+| spellweb read-side (2, 10) | github.com/mitchuski/spellweb |
+| DTG cred spec (11) | trustoverip.github.io/dtgwg-cred-spec |
+| skills family (12) | github.com/mitchuski/agentprivacy-skills |
+| lexon_pvm second consumer (1) | github.com/mitchuski/lexon_pvm |
+| upstream | github.com/UOR-Foundation/kappa-registry |
+
+The embassy network (7) and the Programme pipeline (8) are private
+infrastructure and method records; their claims here are held to
+design level, as note 04's sourcing caveat states.
+
 **Run 01 sweep (2026-08-17).** Every section below was researched by a
 12-seat fleet run against the whole corpus
 (fleet/runs/RUN_01_REPORT.md). All twelve returned

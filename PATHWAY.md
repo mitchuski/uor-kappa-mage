@@ -160,23 +160,49 @@ and all contact with maintainers: **Mitch's, non-delegable** (harness
 T6/GR-8). Agents prepare, verify, and report status. Git state: agents
 may stage nothing outward; commits are triggered by Mitch.
 
-## 5. Next actions ladder
+## 5. Where the lane stands: the survey is CLOSED
 
-1. Mitch reviews notes 01+02 (note 02 section 5 characterizes VRC limits
-   - needs his sign-off) and publishes this repo. [DOOR]
-2. Mitch posts `ISSUE_DRAFT.md` upstream. [DOOR]
-3. On maintainer reply: convert accepted notes to a draft PR from an
-   `agent/` branch; file F9 fixes as separate small PRs. [agent work,
-   PR = DOOR]
-4. Notes 03-06 (countersigning / federation / admission gating / the
-   DTG cred spec mapping) DRAFTED 2026-08-18, folding fleet run 01
-   findings (re-verified against the clone before reuse). Remaining
-   note work: the cross-canonicalization bridge note (blob-layer
-   coincidence, F14).
-5. Fleet run 02 (the refuter fleet over theses T1-T10) DESIGNED
-   (fleet/runs/RUN_DESIGN_02.md) and EXECUTED 2026-08-18; verdicts are
-   candidates awaiting the First Person's assignment (see
-   fleet/runs/RUN_02_REPORT.md when present).
-6. The pilot (note 02 section 6, typed by note 06): one registry
-   instance, one real credential class minted via
-   `assert_double_entry`. Design exists; run when Mitch calls it.
+Nothing in this repo is half-done. The lane's first phase - the
+convergence SURVEY - completed on 2026-08-18:
+
+- Notes 01-06 drafted, First-Person reviewed, refuter-tested, and
+  corrected to v2. Note 02 section 5 signed off. All published.
+- Fleet run 01 (verification sweep, 12 seats) and run 02 (refuter
+  fleet, 10 theses + judge) executed and folded; every verdict
+  assigned by the First Person (0 SURVIVES / 6 NARROWED / 4 COVERED -
+  the defeats are in the notes at full prominence).
+- The findings index F1-F17 is the survey's residue: what actually
+  holds, at file and line, after hostile reading.
+
+That closes the question this lane opened with. The total addressable
+space of convergence between the agentprivacy trust stack and
+kappa-registry is now mapped, refuted, and priced. CONNECTIONS.md is
+the map; it is deliberately WIDER than any contribution should be
+(see its own disclaimer).
+
+## 6. The selection: what the survey priced, to hone from
+
+The next phase is a CHOICE, not a queue. The lane owes a selection of
+one to three items, ruled by the First Person against two inputs: the
+maintainer's read (the fold plan, section 3 - contribution lands on
+what they deem important) and the mission sentence (trust community
+credentials). Until that ruling, every row below is a candidate on a
+menu - none is owed, and no row standing unbuilt means the lane is
+unfinished. The menu, priced by runs 01-02:
+
+| Candidate | Size | Serves |
+|---|---|---|
+| gated double-entry caller (the bilateral mint gate) | medium | the mission's core object (note 02 v2 section 3) |
+| revoke + succession signature verification (F15) | small | credential lifecycle integrity (note 03 v2) |
+| standing-check completion: proof_bytes, error/absence split, AKD revocation publish (F17) | small-medium | admission standing (note 05 v2) |
+| merkle path in the /_root/proof response | small | wire-verifiable inclusion (note 02 section 4) |
+| HTTP PeerProbe on seam S6 | small | federation probing (note 04) |
+| endorsement gate on the reconcile path | medium | cross-community federation (note 04 v2) |
+| docs fixes: LICENSE, README link, stale store contract (F9, F16) | tiny | trust-building first PRs |
+| F14 blob-layer bridge demonstration | small | cross-canonicalization evidence |
+| the pilot: one acceptance-entry credential class, gate included | large | the mission end to end (notes 02/05/06) |
+
+Doors unchanged (section 4): the DM, the issue, and any PR are the
+First Person's alone. The maintainer conversation is itself the first
+selection input - which is why the survey published before anything
+was chosen.
