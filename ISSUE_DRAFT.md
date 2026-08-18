@@ -65,6 +65,29 @@ offers if useful: the README's docs/kappa-registry.md link currently
 resolves nowhere public, and the tree has no LICENSE files despite the
 MIT OR Apache-2.0 line - happy to PR either.
 
+Reading the identity and federation layers closely also surfaced three
+slightly larger offers, each just completing a seam your code already
+defines (the notes develop all three - take or leave any):
+
+- wiring the existing merkle_proof into the /_root/proof/{name}
+  response, so tag inclusion under a namespace root verifies at the
+  wire (the primitive is shipped and tested in kappa-core; the
+  endpoint currently returns index metadata without the path);
+- emitting AbsenceProof.proof_bytes on the absence endpoint's negative
+  branch (the struct defines the proof; the handler currently answers
+  with a "nonmembership" literal) - absence proofs are load-bearing
+  for the standing checks my credential use case needs;
+- an HTTP PeerProbe implementation against your existing /_root
+  endpoints, sitting parallel to the Veilid adapter on seam S6 - the
+  one missing adapter between a small overlay-network deployment and
+  working federation probing.
+
+And one pointer request rather than an offer: where on the assertion
+write path is signature verification exercised for the two assertions
+assert_double_entry ingests? The closed-constructor discipline makes
+the design intent clear; I would rather ask than guess before the
+pilot leans on it.
+
 House rules noted from AGENTS.md (conventional commits, no AI
 attribution trailers, ASCII, under 500 lines) - anything that folds in
 will follow them.

@@ -63,18 +63,38 @@ lands on what the maintainers decide is important.
   bilateral mint the VRC spec calls for, the live trust-graph machinery
   (EdgeQuery, signed roots, absence proofs, set reconciliation), gaps
   both directions, and a minimal pilot design.
+- `notes/countersigning-ceremonies-note.md` - note 03: the ceremony layer
+  above the mint. The registry's three countersign layers (double-entry,
+  FROST, dual-signed succession) against three worked ceremony designs
+  (the co-present proverb rite that dissolves key custody, the KY-A
+  bilateral producer, the notBilateral protocol rule), the artefact
+  stack the countersignature is over (MyTerms IEEE 7012 record / RPP
+  proverb / Lexon clauses / kappa address), plus the G.1 publication
+  rite and the disclosure-norms boundary.
+- `notes/federation-posture-note.md` - note 04: federation posture vs
+  protocol. Signed epoch probing, equivocation-preserved disagreement,
+  Standalone-is-valid, the Veilid overlay precedent, the embassy
+  deployment shape, and the missing HTTP PeerProbe as the contribution
+  seam. Upgrades note 02's federation citations to file-level VERIFIED.
+- `notes/admission-gating-note.md` - note 05: admission outcomes on
+  registry primitives, field by field. Verdict events as assertion
+  values, basis rungs as ceremony shapes, absence proofs with the facet
+  convention stated (and the proof_bytes gap), the shipped Revocation
+  primitive, and the Trust Tasks AnchorRef interface the registry fits
+  without spec changes.
 
 ## The note series (convergence and overlap, planned)
 
 - 01 identity + delegation - DRAFTED
 - 02 credentials + trust graph formation - DRAFTED (the mission note)
-- 03 countersigning ceremonies: FROST threshold attestation vs bilateral
-  witness / fork-as-countersign / co-present rites
-- 04 federation of community graphs: epoch probes + set reconciliation +
-  TrustPosition vs the embassy-network posture (hosts attest, visitors
-  fork, write refusal as design)
-- 05 admission gating: assertion basis ladder + absence proofs vs KY-A
-  gates and acceptance-flow registries (human door outside the registry)
+- 03 countersigning ceremonies - DRAFTED: FROST threshold attestation vs
+  bilateral witness / co-present rites / the G.1 publication rite
+- 04 federation of community graphs - DRAFTED: epoch probes + set
+  reconciliation + TrustPosition vs the embassy-network posture (hosts
+  attest, visitors fork, write refusal as design)
+- 05 admission gating - DRAFTED: assertion basis ladder + absence proofs
+  vs KY-A gates and acceptance-flow registries (human door outside the
+  registry)
 - 06 the DTG cred spec mapping: the ToIP DTGWG credential types (VMC /
   VIC / VPC / VEC / VWC / VRC + r-card) expressed on kappa-registry
   primitives - the vocabulary layer for the pilot, and the three-way
@@ -103,3 +123,6 @@ not send.
 - 2026-08-17: upstream cloned at 2af8656 (merge of
   usrbinkat/feat/substrate-rework). Issue draft + note v1 written,
   claims verified against the clone at that commit. Nothing posted.
+- 2026-08-18: notes 03-05 drafted (upstream clone re-confirmed at
+  2af8656; fleet run 01 findings re-verified against source before
+  reuse). Nothing posted.

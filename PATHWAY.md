@@ -140,8 +140,11 @@ may stage nothing outward; commits are triggered by Mitch.
 3. On maintainer reply: convert accepted notes to a draft PR from an
    `agent/` branch; file F9 fixes as separate small PRs. [agent work,
    PR = DOOR]
-4. Notes 03-05 (countersigning / federation / admission gating - see
-   README) drafted as the evaluation proceeds.
+4. Notes 03-05 (countersigning / federation / admission gating) DRAFTED
+   2026-08-18, folding fleet run 01 findings (re-verified against the
+   clone before reuse). Remaining note work: 06 (the DTG cred spec
+   mapping, seeded in CONNECTIONS section 11) and the
+   cross-canonicalization bridge note (blob-layer coincidence, F14).
 5. The pilot (note 02 section 6): one registry instance, one real
    credential class minted via `assert_double_entry`. Design exists;
    run when Mitch calls it.
