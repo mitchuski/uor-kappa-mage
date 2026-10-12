@@ -20,6 +20,10 @@ by the First Person (Mitch) on 2026-08-17:
    (harness GR-7 applies here).
 4. The notes in `notes/` - the findings themselves, source-cited.
 5. `CONNECTIONS.md` - how the agentprivacy stack supports this mission.
+6. `../kappa_evidence_mage/README.md` (sibling mage, promoted out of this repo the same day) - the first built selection (2026-10-07):
+   kappa-addressed evidence ledgers for the harness and the Yukon solver
+   mages. Its kappas stay "kappa-compatible (unverified)" until the P1
+   cargo check in `../kappa_evidence_mage/P1_RUST_CHECK.md` has run.
 
 The upstream clone is at `../kappa-registry-main` (commit `2af8656`).
 It is OTHERS' WORK: read freely, never edit. Re-verify any cited line

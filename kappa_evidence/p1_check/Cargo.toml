@@ -1,0 +1,9 @@
+[package]
+name = "p1_check"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kappa-core = { path = "../../../kappa-registry-main/crates/kappa-core" }
+dcbor = { git = "https://github.com/usrbinkat/bc-dcbor-rust", rev = "2e5b901e8c9946794c5491cf92eeec2540b84261", features = ["derive", "multithreaded"] }
+hex = "0.4"

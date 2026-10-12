@@ -85,6 +85,15 @@ lands on what the maintainers decide is important.
 - `notes/dtg-cred-spec-mapping-note.md` - note 06: the DTG credential
   types on registry primitives, type by type, with the corrections the
   candidate table needed and the gaps stated in place.
+- `../kappa_evidence_mage/` (its own mage since 2026-10-07; was `kappa_evidence/` here) - the first BUILT selection (2026-10-07): kappa-
+  addressed evidence ledgers for the dual-agent harness, run as a
+  harness-mage iteration shaped to merge into the Yukon solver mages
+  (hashsmash first, sig_mage next). `kappa.py` mirrors kappa-core's
+  `kappa_from_value` in pure Python (golden-tested against the upstream
+  dCBOR vectors); the r32 search ledger is minted into a kappa graph
+  with a run root and a bundle-only verifier. Every kappa is labelled
+  "kappa-compatible (unverified)" until the P1 cargo check. START at
+  `../kappa_evidence_mage/README.md`; findings F-E1..F-E3 there.
 
 ## The note series (the survey - COMPLETE, all six refuter-tested)
 
@@ -140,3 +149,7 @@ not send.
   priced (CONNECTIONS.md carries the map and its disclaimer). What
   follows is selection - PATHWAY.md sections 5-6 - not more breadth.
   Nothing posted.
+- 2026-10-07: first selection built, then promoted to its own dir `../kappa_evidence_mage/` (P0 of the
+  kappa evidence-ledger plan, Windows only, no WSL). Upstream main
+  re-checked: still 2af8656, clone current. Repo was level with
+  origin/main before the directory was added. Nothing pushed.
